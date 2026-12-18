@@ -5,8 +5,8 @@ tier: featured
 weight: 10
 period: 2026.03 – 2026.05
 tags: [原理图, PCB, 四层板, PoE, Altium Designer, Verilog, MAX 10, CBF]
-cover: /assets/covers/acoustic-cam.webp
-coverAlt: 声学相机阵列摆位示意图（上板 34 麦三臂配置）
+cover: /assets/diagrams/acoustic-hardware.svg
+coverAlt: 硬件系统框图：十二悬臂阵列板（四层）经 FPC 接入四层主控板（CPLD 同源时钟 + FPGA 定点采集链 + PoE 网口供电），输出 16 kHz 24bit PCM 串行帧供上位机 CBF 热力图
 summary: 面向反无人机被动声学定位的声学相机硬件系统——一块四层主控板 + 一块带十二条悬臂的整板（四层阵列板，120 麦），PoE 网口供电，打样贴片一次成功；配套 FPGA 定点采集链与 120 通道 CBF 波束形成，输出实时方位×俯仰热力图。
 metrics:
   - { label: 板卡形态, value: 四层主控板 + 12 臂阵列整板 }
@@ -25,7 +25,7 @@ demo: [acoustic-flow, fir-wave]
 
 - **主控板（四层）**：FPGA 核心 + CPLD 同源时钟扇出 + PoE 网口供电与上行接口，直接连接十二悬臂阵列板；FPGA 在 Intel MAX 10（10M08SCE144）上验证后零 RTL 改动移植到 Cyclone IV（EP4CE10）上板。
 - **十二悬臂阵列板（四层）**：一块带十二条悬臂的整板，120 只 PDM 数字 MEMS 麦克风沿 12 条幂律螺旋臂排布，弧形边框 + 拼板输出 Gerber，配套自研 3D 外壳。
-- 两块板均为四层板，打样贴片一次成功；页首为阵列摆位示意（上板首代 34 麦三臂配置）。
+- 两块板均为四层板，打样贴片一次成功；页首为硬件系统框图。
 
 ## 数字采集链
 
