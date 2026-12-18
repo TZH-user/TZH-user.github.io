@@ -1,8 +1,8 @@
 ---
 title: 无线自动收发装置
-group: signal
+group: hardware
 tier: secondary
-weight: 70
+weight: 30
 period: 2026-04 ~ 05 · 校电赛 F 题
 tags: [STM32H743, IQ 解调, 扫频锁定, 调制识别, LVGL]
 cover: /assets/diagrams/wireless-scan.svg
@@ -14,6 +14,7 @@ metrics:
   - { label: 细扫精度, value: 50 kHz }
   - { label: 阈值定标样本, value: 86 份 }
 repoNote: 仓库整理后随 GitHub 开源计划（T2）公开。
+demo: [mod-threshold]
 ---
 
 ## 背景与我的角色
@@ -22,9 +23,7 @@ repoNote: 仓库整理后随 GitHub 开源计划（T2）公开。
 
 ## 系统架构
 
-![扫频锁定与调制识别信号链](/assets/diagrams/wireless-scan.svg)
-
-I/Q 由 ADC1（PC4）与 ADC2（PB1）固定映射采集，DMA 半/满块中断驱动；每个块先过信号检测，仅在 `VPP_LOCKED && locked && carrier_present` 时才进入调制识别——分级门控，不浪费算力。
+信号链见页首架构图。I/Q 由 ADC1（PC4）与 ADC2（PB1）固定映射采集，DMA 半/满块中断驱动；每个块先过信号检测，仅在 `VPP_LOCKED && locked && carrier_present` 时才进入调制识别——分级门控，不浪费算力。
 
 ## 技术亮点
 

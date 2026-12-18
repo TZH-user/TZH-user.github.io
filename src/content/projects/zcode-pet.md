@@ -1,8 +1,8 @@
 ---
 title: ZCode 桌宠：会话状态驱动的桌面宠物
-group: ai
-tier: featured
-weight: 40
+group: other
+tier: secondary
+weight: 60
 period: 2026-10
 tags: [Electron 39, SQLite, 状态机, AI 动画, Python 管线]
 cover: /assets/covers/zcode-pet.webp

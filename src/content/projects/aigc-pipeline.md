@@ -1,6 +1,6 @@
 ---
 title: 本地 AIGC 部署与素材生产管线
-group: ai
+group: other
 tier: secondary
 weight: 80
 period: 2026-09
@@ -22,7 +22,7 @@ repoNote: 仓库整理后随 GitHub 开源计划（T2）公开。
 
 ## 系统架构
 
-![AIGC 素材生产管线](/assets/diagrams/aigc-pipeline.svg)
+整条管线见页首架构图：下载脚本（sha256 校验 + 断点续传）→ NVMe 模型库 → ComfyUI 原生节点工作流 → QC 闸门 → 成品输出。
 
 ## 技术亮点
 

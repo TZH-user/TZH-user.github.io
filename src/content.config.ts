@@ -9,8 +9,8 @@ const projects = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/projects' }),
   schema: z.object({
     title: z.string(),
-    /** 展示分组：signal = 嵌入式与信号处理，pc = PC 工具与自动化，ai = AI 工具链 */
-    group: z.enum(['signal', 'pc', 'ai']),
+    /** 展示分组：hardware = 硬件项目，test = 测试与仪器，other = 其他项目（折叠，不在首页出现） */
+    group: z.enum(['hardware', 'test', 'other']),
     tier: z.enum(['featured', 'secondary']),
     /** 列表排序权重，越小越靠前 */
     weight: z.number().default(50),
@@ -30,6 +30,8 @@ const projects = defineCollection({
     copyrightNote: z.string().optional(),
     /** 代码仓库尚未公开时显示的说明 */
     repoNote: z.string().optional(),
+    /** 内置交互演示组件（真实数据可视化，渲染在正文之后，按数组顺序渲染多个） */
+    demo: z.array(z.enum(['fir-wave', 'mod-threshold', 'acoustic-flow'])).optional(),
   }),
 });
 

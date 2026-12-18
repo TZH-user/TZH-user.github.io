@@ -1,13 +1,13 @@
 ---
 title: 简易通信信号分析仪
-group: signal
-tier: featured
-weight: 10
+group: hardware
+tier: secondary
+weight: 20
 period: 2025 · 校电赛 C 题
-tags: [STM32H743, FreeRTOS, LVGL, AD9959, 双ADC, CMake, DSP]
+tags: [原理图, PCB, IQ 混频, AD9959, 双ADC, STM32H743, LVGL, DSP]
 cover: /assets/covers/signal-analyzer.webp
 coverAlt: 系统框图：IQ 混频 + AD9959 正交本振 + STM32H743 双 ADC 采集
-summary: 从原理图到固件全链自研的通信信号分析仪——IQ 混频前端 + 1.024 MHz 双 ADC 同步采集 + 11 种调制识别解调，LVGL 触摸屏交互。
+summary: 从原理图到 PCB 再到固件的通信信号分析仪——自绘 IQ 混频前端与 AD9959 正交本振，双 ADC 1.024 MHz 同步采集，STM32H743 完成 11 种调制识别解调与 LVGL 触摸屏交互。
 metrics:
   - { label: 双 ADC 同步采样, value: 1.024 MHz }
   - { label: 调制识别/解调, value: 11 种 }
@@ -18,13 +18,11 @@ repoNote: 仓库整理后随 GitHub 开源计划（T2）公开。
 
 ## 背景与我的角色
 
-2025 年校级电子设计竞赛 C 题「简易通信信号分析仪」。我负责整体方案拆分、模拟前端原理图设计、STM32H743 固件架构与 DSP 管线实现——从 IQ 混频器的自绘原理图，到 FreeRTOS 任务编排，再到频谱/解调算法，全部自己动手。
+2025 年校级电子设计竞赛 C 题「简易通信信号分析仪」。我负责整体方案拆分与硬件电路设计——从 IQ 混频器、后级运放、4 阶 1 MHz 抗混叠低通到 I/Q 电平抬升的原理图与 PCB，再到硬件联调；同时完成 STM32H743 固件架构与 DSP 管线实现（FreeRTOS 任务编排、双 ADC 同步采集驱动、频谱/解调算法）。
 
 ## 系统架构
 
-待测信号分两路：一路进检波电路送 ADC3 做包络辅助测量；另一路进 IQ 混频器，由 AD9959 输出正交本振（CH1=激励，CH2/CH3=LO）驱动混频，混频后的 I/Q 经运放、低通与电平抬升后，送入 STM32H743XIH6 的双 ADC 同步采样。
-
-![系统框图：信号链与主控处理链路](/assets/covers/signal-analyzer.webp)
+待测信号分两路：一路进检波电路送 ADC3 做包络辅助测量；另一路进 IQ 混频器，由 AD9959 输出正交本振（CH1=激励，CH2/CH3=LO）驱动混频，混频后的 I/Q 经运放、低通与电平抬升后，送入 STM32H743XIH6 的双 ADC 同步采样——即页首系统框图所示的信号链。
 
 固件侧由 TIM6 触发双 ADC + DMA 循环搬运，DSP 管线输出波形、频谱、星座图、Bode/Smith 预览与调制识别结果，LVGL 界面呈现，控制层回调 DDS 参数，QSPI 存储器保存运行配置。
 

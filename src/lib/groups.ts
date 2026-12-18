@@ -1,15 +1,15 @@
 export const GROUPS = {
-  signal: {
-    label: '嵌入式与信号处理',
-    desc: 'STM32H743 / FPGA / DSP：固件、采集链与信号分析',
+  hardware: {
+    label: '硬件项目',
+    desc: '原理图 / PCB 布局 / 板级仿真 / 多光口高速载板与声学采集硬件',
   },
-  pc: {
-    label: 'PC 工具与自动化',
-    desc: '仪器控制、MCP 服务与开发者工具',
+  test: {
+    label: '测试与仪器',
+    desc: '仪器自动化与硬件测试工具',
   },
-  ai: {
-    label: 'AI 工具链',
-    desc: '本地模型部署、素材生产管线与 AI 协作系统',
+  other: {
+    label: '其他项目',
+    desc: '软件与 AI 方向的早期项目（不在首页展示）',
   },
 } as const;
 

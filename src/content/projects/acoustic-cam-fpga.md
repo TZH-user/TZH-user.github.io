@@ -1,26 +1,35 @@
 ---
-title: FPGA 声学相机 10 通道采集链
-group: signal
+title: 声学相机多通道采集硬件系统
+group: hardware
 tier: featured
-weight: 20
-period: 2026 夏 ~ 秋
-tags: [Verilog, MAX 10, Cyclone IV, MATLAB, CIC, FIR, 定点化]
+weight: 10
+period: 2026.03 – 2026.05
+tags: [原理图, PCB, 四层板, PoE, Altium Designer, Verilog, MAX 10, CBF]
 cover: /assets/covers/acoustic-cam.webp
-coverAlt: 34 麦克风三臂螺旋阵列摆位图
-summary: 10 通道 PDM 麦克风阵列采集链——RTL 与 MATLAB 定点金模型逐位一致，从 MAX 10 移植到 Cyclone IV 上板出 sof，支撑 34 麦 CBF 声学成像。
+coverAlt: 声学相机阵列摆位示意图（上板 34 麦三臂配置）
+summary: 面向反无人机被动声学定位的声学相机硬件系统——一块四层主控板 + 一块带十二条悬臂的整板（四层阵列板，120 麦），PoE 网口供电，打样贴片一次成功；配套 FPGA 定点采集链与 120 通道 CBF 波束形成，输出实时方位×俯仰热力图。
 metrics:
-  - { label: 采集通道, value: 10 ch × 24bit @ 16 kHz }
-  - { label: 补偿 FIR, value: 72-tap 18×18bit }
-  - { label: CIC 抽取, value: R=128 · N=4 }
-  - { label: RTL↔金模型, value: 逐位一致 }
+  - { label: 板卡形态, value: 四层主控板 + 12 臂阵列整板 }
+  - { label: 阵列规模, value: 120 麦 · 12 臂 }
+  - { label: 供电方式, value: PoE 网口供电 }
+  - { label: 采集链, value: 10 ch × 24bit @ 16 kHz }
 repoNote: 仓库整理后随 GitHub 开源计划（T2）公开。
+demo: [acoustic-flow, fir-wave]
 ---
 
 ## 背景与我的角色
 
-声学相机项目里我负责数字采集链的全部 RTL 设计与定点化建模：把 PDM 麦克风比特流变成干净的多通道 24bit PCM，并用 MATLAB 建立逐位一致的定点金模型作为验收基准。项目先在 MAX 10（10M08SCE144）上调通，后移植到 Cyclone IV（EP4CE10）。
+声学相机（反无人机被动声学定位）的**硬件系统**：一块四层主控板 + 一块带十二条悬臂的整板（十二悬臂阵列板，四层），两块板同机配套；**PoE 网口供电，打样贴片一次成功**。我负责硬件方案与板卡设计（原理图、PCB 布局布线、Gerber 与拼板、3D 外壳），并完成数字采集链的 RTL 设计与定点化建模、120 通道阵列算法的 MATLAB 仿真。
 
-## 系统架构
+## 硬件系统
+
+- **主控板（四层）**：FPGA 核心 + CPLD 同源时钟扇出 + PoE 网口供电与上行接口，直接连接十二悬臂阵列板；FPGA 在 Intel MAX 10（10M08SCE144）上验证后零 RTL 改动移植到 Cyclone IV（EP4CE10）上板。
+- **十二悬臂阵列板（四层）**：一块带十二条悬臂的整板，120 只 PDM 数字 MEMS 麦克风沿 12 条幂律螺旋臂排布，弧形边框 + 拼板输出 Gerber，配套自研 3D 外壳。
+- 两块板均为四层板，打样贴片一次成功；页首为阵列摆位示意（上板首代 34 麦三臂配置）。
+
+## 数字采集链
+
+采集链把 PDM 麦克风比特流变成干净的多通道 24bit PCM，并用 MATLAB 建立逐位一致的定点金模型作为验收基准：
 
 ```
 PDM 1bit @2.048MHz（CPLD 同源扇出）
@@ -51,8 +60,6 @@ clk_sys = 147.456 MHz = 72×PDM，每个 PDM 周期只有 18 拍计算窗。差�
 
 ### 4. 上板与阵列验收
 
-![34 麦三臂螺旋阵列摆位](/assets/covers/acoustic-cam.webp)
-
 EP4CE10 移植后跑通位真/门级回归并出 sof 上板。34 麦克风（三臂螺旋）接线定稿后全扫验收 34/34 全通；中心轴音箱标定 34 麦 RMS 一致性 ±4.9dB，兼作 CBF 幅度补偿参考。
 
 ![34 路接线全通后的验收扫描](/assets/shots/acoustic-mic-check.webp)
@@ -64,7 +71,12 @@ EP4CE10 移植后跑通位真/门级回归并出 sof 上板。34 麦克风（三
 
 ## 成果
 
+- 四层主控板 + 四层十二悬臂阵列板打样贴片一次成功，PoE 网口供电
 - RTL 与 MATLAB 金模型逐位一致（位真回归归档）
 - EP4CE10 上板 sof 交付
 - CBF 相干成像链验证通过
 - 全部定点约定、调度约束与帧格式有成文规格，可复现
+
+---
+
+页底「工作流演示」用实测存档串起完整链路：从 120 麦全阵列听声（真实坐标渲染）、定点抽取链、突发帧锁存，到 CBF 扫描与三帧实测热力图（含 1 kHz 验证帧 120° 精确反演）。

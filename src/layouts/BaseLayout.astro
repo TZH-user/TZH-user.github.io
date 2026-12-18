@@ -35,14 +35,18 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : As
     <meta property="og:url" content={canonical} />
     <meta name="format-detection" content="telephone=no" />
     {heroImage && <link rel="preload" as="image" href={heroImage} fetchpriority="high" />}
+    <script is:inline>
+      // 仅在 JS 可用时才启用“滚动入场隐藏”，避免无 JS 环境白屏
+      document.documentElement.classList.add('js');
+    </script>
     <script is:inline type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@type": "Person",
-        "name": "汤泽汉",
+        "name": "唐泽瀚",
         "url": "/",
-        "jobTitle": "嵌入式与信号处理方向学生工程师",
-        "knowsAbout": ["STM32", "FPGA", "Verilog", "FreeRTOS", "LVGL", "CMake", "Python", "DSP"]
+        "jobTitle": "硬件开发（单板硬件 / PCB 设计 / 板级仿真）方向学生工程师",
+        "knowsAbout": ["PCB 设计", "原理图设计", "Altium Designer", "Cadence OrCAD", "Allegro", "SIwave", "电源完整性", "高速接口", "SFP+", "QSFP+", "STM32", "FPGA", "Verilog"]
       }
     </script>
   </head>
@@ -60,3 +64,25 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : As
     <Footer />
   </body>
 </html>
+
+<script>
+  // 滚动入场：进入视口一次性显示；尊重系统"减少动态效果"
+  const els = document.querySelectorAll('[data-reveal]');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce || !('IntersectionObserver' in window)) {
+    els.forEach((e) => e.classList.add('in-view'));
+  } else {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('in-view');
+            io.unobserve(entry.target);
+          }
+        }
+      },
+      { threshold: 0.1, rootMargin: '0px 0px -6% 0px' },
+    );
+    els.forEach((e) => io.observe(e));
+  }
+</script>

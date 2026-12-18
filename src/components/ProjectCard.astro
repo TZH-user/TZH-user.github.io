@@ -12,6 +12,7 @@ interface Props {
 const { project, eager = false, size = 'sm' } = Astro.props;
 const { title, cover, coverAlt, summary, tags, metrics, tier, period } = project.data;
 const href = `/projects/${project.id}/`;
+const isSvg = Boolean(cover?.endsWith('.svg'));
 ---
 
 <article
@@ -30,7 +31,8 @@ const href = `/projects/${project.id}/`;
         loading={eager ? 'eager' : 'lazy'}
         decoding="async"
         class:list={[
-          'w-full object-cover border-b border-ink-700 transition-transform duration-300 group-hover:scale-[1.02]',
+          'w-full border-b border-ink-700 transition-transform duration-300 group-hover:scale-[1.02]',
+          isSvg ? 'object-contain bg-[#0f1420]' : 'object-cover',
           size === 'lg' ? 'h-56 sm:h-64' : 'h-44',
         ]}
       />

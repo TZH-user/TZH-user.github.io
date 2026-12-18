@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" font-family="ui-monospace,Consolas,monospace" role="img" aria-label="ZU07 多光口载板架构：MZU07A 核心板经三组 BTB 连接器扩展 2 组 2×4 SFP+ 与 1 路 QSFP+ 共 12 路 SerDes，CDCM61002/LMK00304 提供同源参考时钟，TXS0108E 做 1.8V/3.3V 管理总线电平转换">
+  <rect width="960" height="520" fill="#0f1420"/>
+  <style>
+.flow,.flowd{animation:eoflow 1.4s linear infinite}
+.flow{stroke-dasharray:7 6}
+.flowd{stroke-dasharray:5 4;animation:eoflow 1.8s linear infinite reverse}
+@keyframes eoflow{to{stroke-dashoffset:-13}}
+@media (prefers-reduced-motion:reduce){.flow,.flowd{animation:none}.flow{stroke-dasharray:none}}
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#34d17e"/>
+    </marker>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#60a5fa"/>
+    </marker>
+    <marker id="ac" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#fbbf24"/>
+    </marker>
+  </defs>
+
+  <!-- 参考时钟树 -->
+  <g>
+    <rect x="30" y="24" width="190" height="64" rx="8" fill="#10141b" stroke="#222c3a"/>
+    <text x="125" y="50" text-anchor="middle" fill="#e8edf4" font-size="13">CDCM61002</text>
+    <text x="125" y="70" text-anchor="middle" fill="#7f8da0" font-size="10.5">25 MHz 晶振 · 锁相环</text>
+
+    <rect x="270" y="24" width="230" height="64" rx="8" fill="#10141b" stroke="#222c3a"/>
+    <text x="385" y="50" text-anchor="middle" fill="#e8edf4" font-size="13">LMK00304 · 时钟扇出</text>
+    <text x="385" y="70" text-anchor="middle" fill="#7f8da0" font-size="10.5">CLKIN 0/1 选择 · 预留恢复时钟接入</text>
+
+    <rect x="560" y="24" width="370" height="64" rx="8" fill="#0b0e13" stroke="#fbbf24" stroke-opacity=".45"/>
+    <text x="745" y="50" text-anchor="middle" fill="#fbbf24" font-size="12">GT_REFCLK_OUT_P/N · GTH_227_CLKP0/N0</text>
+    <text x="745" y="70" text-anchor="middle" fill="#7f8da0" font-size="10.5">同源派发到核心板与光口连接器 · 光口恢复时钟可回送</text>
+
+    <line class="flow" x1="220" y1="56" x2="270" y2="56" stroke="#34d17e" stroke-width="1.5" marker-end="url(#a)"/>
+    <line class="flow" x1="500" y1="56" x2="560" y2="56" stroke="#34d17e" stroke-width="1.5" marker-end="url(#a)"/>
+  </g>
+
+  <!-- 光口 -->
+  <g>
+    <rect x="30" y="150" width="190" height="56" rx="8" fill="#10141b" stroke="#222c3a"/>
+    <text x="125" y="174" text-anchor="middle" fill="#e8edf4" font-size="13">SFP+ 2×4 · 组 A</text>
+    <text x="125" y="193" text-anchor="middle" fill="#7f8da0" font-size="10.5">4 路 SerDes</text>
+
+    <rect x="30" y="218" width="190" height="56" rx="8" fill="#10141b" stroke="#222c3a"/>
+    <text x="125" y="242" text-anchor="middle" fill="#e8edf4" font-size="13">SFP+ 2×4 · 组 B</text>
+    <text x="125" y="261" text-anchor="middle" fill="#7f8da0" font-size="10.5">4 路 SerDes</text>
+
+    <rect x="30" y="286" width="190" height="56" rx="8" fill="#10141b" stroke="#222c3a"/>
+    <text x="125" y="310" text-anchor="middle" fill="#e8edf4" font-size="13">QSFP+ · 4 通道</text>
+    <text x="125" y="329" text-anchor="middle" fill="#7f8da0" font-size="10.5">4 路 SerDes</text>
+  </g>
+
+  <!-- 核心板 -->
+  <rect x="290" y="150" width="310" height="192" rx="10" fill="#0b0e13" stroke="#34d17e" stroke-opacity=".55"/>
+  <text x="445" y="188" text-anchor="middle" fill="#34d17e" font-size="15">MZU07A 核心板（ZU07 MPSoC）</text>
+  <text x="445" y="218" text-anchor="middle" fill="#e8edf4" font-size="12">PL 高速收发器 ×12 路</text>
+  <text x="445" y="244" text-anchor="middle" fill="#7f8da0" font-size="11">2×2×4 SFP+ + 1×QSFP+ 通道规划</text>
+  <text x="445" y="270" text-anchor="middle" fill="#7f8da0" font-size="11">三组 FX10A BTB 连接器</text>
+  <text x="445" y="290" text-anchor="middle" fill="#7f8da0" font-size="10.5">168P · 140P · 168P（信号/电源/地）</text>
+  <text x="445" y="322" text-anchor="middle" fill="#fbbf24" font-size="11">原理图完成 · Allegro 布局中</text>
+
+  <!-- 光口到核心板的 SerDes -->
+  <path class="flow" d="M220 178 h40 v50 h30" fill="none" stroke="#34d17e" stroke-width="1.5" marker-end="url(#a)"/>
+  <path class="flow" d="M220 246 h70" fill="none" stroke="#34d17e" stroke-width="1.5" marker-end="url(#a)"/>
+  <path class="flow" d="M220 314 h40 v-50 h30" fill="none" stroke="#34d17e" stroke-width="1.5" marker-end="url(#a)"/>
+  <text x="250" y="140" text-anchor="middle" fill="#7f8da0" font-size="10.5">12 路高速 SerDes</text>
+
+  <!-- PS 外设 -->
+  <g font-size="11">
+    <rect x="700" y="150" width="112" height="40" rx="7" fill="#10141b" stroke="#222c3a"/>
+    <text x="756" y="175" text-anchor="middle" fill="#e8edf4">PS ETH</text>
+    <rect x="824" y="150" width="112" height="40" rx="7" fill="#10141b" stroke="#222c3a"/>
+    <text x="880" y="175" text-anchor="middle" fill="#e8edf4">USB 3.0</text>
+    <rect x="700" y="200" width="112" height="40" rx="7" fill="#10141b" stroke="#222c3a"/>
+    <text x="756" y="225" text-anchor="middle" fill="#e8edf4">TF</text>
+    <rect x="824" y="200" width="112" height="40" rx="7" fill="#10141b" stroke="#222c3a"/>
+    <text x="880" y="225" text-anchor="middle" fill="#e8edf4">UART-232</text>
+    <rect x="700" y="250" width="112" height="40" rx="7" fill="#10141b" stroke="#222c3a"/>
+    <text x="756" y="275" text-anchor="middle" fill="#e8edf4">CAN</text>
+    <rect x="824" y="250" width="112" height="40" rx="7" fill="#10141b" stroke="#222c3a"/>
+    <text x="880" y="275" text-anchor="middle" fill="#e8edf4">JTAG · LED</text>
+    <line class="flowd" x1="600" y1="230" x2="700" y2="180" stroke="#60a5fa" stroke-width="1.2" marker-end="url(#ab)"/>
+    <line class="flowd" x1="600" y1="250" x2="700" y2="280" stroke="#60a5fa" stroke-width="1.2" marker-end="url(#ab)"/>
+    <text x="650" y="130" text-anchor="middle" fill="#7f8da0" font-size="10.5">PS 外设经 BTB 引出</text>
+  </g>
+
+  <!-- 电平转换 -->
+  <rect x="30" y="392" width="520" height="88" rx="8" fill="#10141b" stroke="#222c3a"/>
+  <text x="50" y="420" fill="#e8edf4" font-size="12">TXS0108E ×3（A / B / C）</text>
+  <text x="50" y="442" fill="#7f8da0" font-size="10.5">光模块管理总线电平转换：1.8 V ↔ 3.3 V（I²C / TX-DISABLE / LOSS-OF-SIGNAL 等）</text>
+  <text x="50" y="462" fill="#7f8da0" font-size="10.5">SFP+ 2×4 两组 + QSFP+ 各一组管理通道</text>
+  <path class="flowd" d="M125 342 v50" fill="none" stroke="#fbbf24" stroke-width="1.3" marker-end="url(#ac)"/>
+
+  <!-- 电源 -->
+  <rect x="590" y="392" width="340" height="88" rx="8" fill="#10141b" stroke="#222c3a"/>
+  <text x="610" y="420" fill="#e8edf4" font-size="12">VIN 12 V → 5 V / 3.3 V / 1.8 V</text>
+  <text x="610" y="442" fill="#7f8da0" font-size="10.5">核心板与光口笼子供电</text>
+  <text x="610" y="462" fill="#7f8da0" font-size="10.5">板载电源分页（P13_POWER）</text>
+  <path class="flowd" d="M756 342 v50" fill="none" stroke="#fbbf24" stroke-width="1.3" marker-end="url(#ac)"/>
+</svg>

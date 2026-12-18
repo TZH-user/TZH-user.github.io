@@ -1,8 +1,8 @@
 ---
 title: STM32H743 模板体系与自动测量基建
-group: signal
-tier: featured
-weight: 30
+group: other
+tier: secondary
+weight: 50
 period: 2026-07
 tags: [CMake, Ninja, FreeRTOS, LVGL, CMSIS-DSP, Python, 单元测试]
 cover: /assets/covers/stm32-infra.webp
@@ -48,7 +48,6 @@ repoNote: 仓库整理后随 GitHub 开源计划（T2）公开。
 
 "合成激励 → 外部 SignalCore 源码 → CSV/JSON → 三联图 → 自动验收"：CMake 用 `SIGNALHOST_CORE_DIR` 引用算法正本，不复制源码；自带 CMSIS API 最小兼容层，主机端一键跑双音、扫频、SNR 退化三组用例，末行 `PASS:` 才算过。
 
-![MSO4104B 实测：双通道波形与自动测量](/assets/covers/stm32-infra.webp)
 ![MSO4104B 实测：电流方向验证](/assets/shots/autobench-scope-current.webp)
 
 ### 3. 协议模板的工程纪律

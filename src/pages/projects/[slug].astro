@@ -1,5 +1,8 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import FirWaveDemo from '../../components/FirWaveDemo.astro';
+import ModThresholdDemo from '../../components/ModThresholdDemo.astro';
+import AcousticFlowDemo from '../../components/AcousticFlowDemo.astro';
 import { getCollection, render } from 'astro:content';
 
 export async function getStaticPaths() {
@@ -12,9 +15,10 @@ export async function getStaticPaths() {
 
 const { project } = Astro.props;
 const { Content } = await render(project);
-const { title, summary, tags, period, metrics, sourceRepo, sourceRepoCN, report, cover, coverAlt, copyrightNote, repoNote } = project.data;
+const { title, summary, tags, period, metrics, sourceRepo, sourceRepoCN, report, cover, coverAlt, copyrightNote, repoNote, demo } = project.data;
 
 const hasLinks = Boolean(sourceRepo || sourceRepoCN || report || repoNote);
+const coverIsSvg = Boolean(cover?.endsWith('.svg'));
 ---
 
 <BaseLayout title={title} description={summary} heroImage={cover}>
@@ -55,8 +59,12 @@ const hasLinks = Boolean(sourceRepo || sourceRepoCN || report || repoNote);
             loading="eager"
             fetchpriority="high"
             decoding="async"
-            class="w-full rounded-xl border border-ink-700 bg-white/95 p-2"
+            class:list={[
+              'w-full rounded-xl border border-ink-700',
+              coverIsSvg ? 'bg-ink-900' : 'bg-white/95 p-2',
+            ]}
           />
+          {coverAlt && <figcaption class="mt-2 text-center text-xs text-fg-500">{coverAlt}</figcaption>}
         </figure>
       )
     }
@@ -65,6 +73,11 @@ const hasLinks = Boolean(sourceRepo || sourceRepoCN || report || repoNote);
     <div class="prose-md mt-4">
       <Content />
     </div>
+
+    <!-- 内置数据演示（按 demo 数组顺序渲染） -->
+    {demo?.includes('acoustic-flow') && <AcousticFlowDemo />}
+    {demo?.includes('fir-wave') && <FirWaveDemo />}
+    {demo?.includes('mod-threshold') && <ModThresholdDemo />}
 
     <!-- ⑦ 相关资源 -->
     {

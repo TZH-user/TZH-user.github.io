@@ -1,8 +1,8 @@
 ---
 title: 实验室仪器自动化控制台与 AI Skill
-group: pc
+group: test
 tier: secondary
-weight: 50
+weight: 40
 period: 2026-04 ~ 05
 tags: [Python, SCPI, VISA, HTTP API, AI Skill, DG4062, E8267D]
 cover: /assets/diagrams/instrument-control.svg
@@ -23,9 +23,7 @@ repoNote: 仓库整理后随 GitHub 开源计划（T2）公开。
 
 ## 系统架构
 
-![仪器控制台架构](/assets/diagrams/instrument-control.svg)
-
-关键设计：**人工页面与 AI 共用同一个后端进程**——串口由本软件打开后，AI 通过本地 HTTP API 继续读状态、发命令、取日志；AI 操作前必须先 `GET /api/status` 确认当前状态，避免盲目覆盖上一次（人或 AI）留下的配置。
+页首架构图即整套控制台的结构：**人工页面与 AI 共用同一个后端进程**——串口由本软件打开后，AI 通过本地 HTTP API 继续读状态、发命令、取日志；AI 操作前必须先 `GET /api/status` 确认当前状态，避免盲目覆盖上一次（人或 AI）留下的配置。
 
 ## 技术亮点
 

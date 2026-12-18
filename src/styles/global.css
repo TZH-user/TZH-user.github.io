@@ -110,10 +110,65 @@
 }
 
 /* ------------------------------------------------------------------
+   动效层：只动 transform/opacity；全部尊重 prefers-reduced-motion
+------------------------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  /* 首屏错峰入场（仅动 hero 子元素，LCP 代价 ≤0.4s） */
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: none; }
+  }
+  .anim-rise {
+    animation: rise 0.4s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+    animation-delay: calc(var(--rise-i, 0) * 70ms);
+  }
+  /* 滚动入场（JS 给 <html> 加 .js 后才隐藏，无 JS 时内容始终可见） */
+  html.js [data-reveal] {
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+  html.js [data-reveal].in-view {
+    opacity: 1;
+    transform: none;
+  }
+  /* 桌面悬停微抬升 */
+  @media (hover: hover) {
+    .panel-hover {
+      transition: transform 0.22s ease, border-color 0.2s ease, box-shadow 0.22s ease;
+    }
+    .panel-hover:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4), inset 0 0 0 1px var(--color-phos-600);
+    }
+  }
+  /* 示波器扫描线 */
+  @keyframes sweep {
+    from { transform: translateX(0); }
+    to { transform: translateX(var(--sweep-w, 600px)); }
+  }
+  .anim-sweep {
+    animation: sweep 5.5s linear infinite;
+  }
+  /* 波形描线（配合 pathLength=1 归一化） */
+  html.js .wave-draw {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 1.4s ease-out 0.15s;
+  }
+  html.js .in-view .wave-draw,
+  html.js .wave-draw.in-view {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ------------------------------------------------------------------
    Markdown 正文排版（详情页 .prose-md）
 ------------------------------------------------------------------- */
 .prose-md {
   @apply text-[15px] leading-8 text-fg-300;
+  /* 中文按字换行，但 ASCII 长串（状态链/URL/代码）需允许任意断行，否则窄屏溢出 */
+  overflow-wrap: anywhere;
 }
 .prose-md > * + * {
   margin-top: 1.25em;
