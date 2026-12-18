@@ -22,9 +22,9 @@ repoNote: 在研项目，原理图与布局源文件暂不公开；本页截图�
 
 ## 系统架构
 
-页首为时钟分发链路框图（据 OrCAD 原理图与网表 `pstxnet` 整理）：核心板 MZU07A 经三组 FX10A 系列 BTB 连接器（168P / 140P / 168P）引出高速收发器与 PS 外设；载板对外提供 **2 个 2×4 SFP+ 笼子（每笼 8 口，共 16 口）**与 **1 路 QSFP+（4 通道）**，并配套 QSFP+ 恢复时钟分发、管理总线电平转换、电源与调试接口。
+页首为时钟分发链路框图（据 OrCAD 原理图与网表 `pstxnet` 整理）；本节下方为载板系统框图（Rev D）。核心板 MZU07A 经三组 FX10A 系列 BTB 连接器引出信号：**上方 168P（BANK28&67&68，PL GPIO 1.8 V，光模块管理）**、**左侧 140P（BANK22&34&22&35&22&66&22&27，高速数据）**、**右侧 168P（BANK50&51&52&65，PS MIO / JTAG / GT 时钟）**；载板对外提供 **2 个 2×4 SFP+ 笼子（每笼 8 口，共 16 口）**与 **1 路 QSFP+（4 通道）**，并配套 QSFP+ 恢复时钟分发、管理总线电平转换、电源与调试接口。
 
-![OrCAD 原理图 · 系统框图页（P02_Block）](/assets/shots/zu07-block.webp)
+![载板系统框图（Block Diagram Rev D · 2026-12-19）：光口模块、电源与调试、时钟子模块](/assets/shots/zu07-block.webp)
 
 ## 技术要点
 
@@ -43,16 +43,19 @@ repoNote: 在研项目，原理图与布局源文件暂不公开；本页截图�
 
 - **2 个 2×4 SFP+ 笼子**（J1 / J2）：每笼 8 口（LA–LD / TA–TD），每口 1 路 TX + 1 路 RX，共 **16 口 SFP+**；
 - **1 路 QSFP+**（J3，38 pin）：4 路 TX + 4 路 RX = **4 通道**；
-- 全部高速差分对（SFP+ 16 口 × 4 根、QSFP+ 4 通道 × 4 根）逐一核对到核心板 BTB 引脚（CON1 的 J1/J2 引脚组），光口笼子封装（2×4 SFP+ cage、QSFP+ cage）按组配套。
+- 每个 2×4 光口笼视为一个模块：高速串行数据经**左侧座子**（GTH 收发器）连接核心板，管理信号经**上方座子**（PL GPIO，TXS0108E 电平转换）连接；
+- 全部高速差分对（SFP+ 16 口 × 4 根、QSFP+ 4 通道 × 4 根）逐一核对到核心板 BTB 引脚，光口笼子封装（2×4 SFP+ cage、QSFP+ cage）按组配套。
 - 方向：**QSFP+ 为恢复时钟输入（入）**；**2 个 2×4 SFP+ 笼子的 16 口为时钟分发输出（出）**——恢复时钟经 LMK00304 去抖/扇出后，经 `GTH_223~226_CLKP0/N0` 送入 GTH Quad 223–226 的参考输入，驱动这 16 口 SFP+ 输出。
 
 ### 3. 光模块管理总线跨压域转换
 
-三片 **TXS0108E**（A / B / C 三页）分别服务两组 SFP+ 与 QSFP+ 管理通路，完成 1.8 V ↔ 3.3 V 跨压域转换；管理信号 I²C、TX_DISABLE、TX_FAULT、RX_LOS、MOD_ABS、RS0/RS1 成组接入；每路离页连接器与网络标签按组命名（A_ / B_ / C_ 前缀），避免跨页同名网络误并。
+**TXS0108E ×17**（U1–U16 服务 SFP+ 16 口管理，U17 服务 QSFP+ 管理；分 A / B / C 三页），完成 3.3 V ↔ 1.8 V 跨压域转换后接入上方座子（PL GPIO，1.8 V 侧）；管理信号 I²C、TX_DISABLE、TX_FAULT、RX_LOS、MOD_ABS、RS0/RS1 成组接入；每路离页连接器与网络标签按组命名（A_ / B_ / C_ 前缀），避免跨页同名网络误并。
 
 ### 4. 电源与调试接口
 
-VIN 12 V 输入，板载 5 V / 3.3 V / 1.8 V 电源分页（P13_POWER）；PS 侧引出 UART-232（CP2104）、PS ETH、USB 3.0、TF、CAN、JTAG、按键与 LED。
+**电源**：DC 12 V 经电源座 U27 → 电源开关 J6 → 保险丝 F1/F2 → LC 滤波 L42/L43 得 VIN_12V（10 pin，另 GND 64 pin），沿同一水平线经左侧座子直接进核心板；两路 **TPS54327 Buck**（U25 → VCC_3V3、U26 → VCC_1V8）的使能 FUN_PWR_EN 由核心板经右侧座子控制。
+
+**PS 侧外设**：RGMII（MIO64–MIO77 / MDC-MDIO）→ RTL8211FD（U21，25 MHz 晶振 X2，内置网络变压器）；UART0（MIO34/MIO35）→ CP2104（U22）→ Mini USB；JTAG（6×2）→ JT1；按键 / LED / 复位（MIO44/MIO45、MIO17/MIO23、PS_SRST_B · MR_MODE）。原 Block 图中的 TF、CAN、USB3.0、M.2 SATA、DP、PL ETH、PCIe、M.2 PCIe 等载板侧未再使用。
 
 ## 当前进度
 
