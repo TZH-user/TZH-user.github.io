@@ -20,7 +20,7 @@ import { SITE } from '../config';
           </li>
           <li>
             <strong class="text-fg-100">高速载板与时钟（在研）。</strong>
-            基于 ZU07 MPSoC 的 12 路 SerDes 多光口载板：2 组 2×4 SFP+ + 1 路 QSFP+，CDCM61002 / LMK00304 同源参考时钟树，TXS0108E 跨压域管理总线——Cadence OrCAD 原理图完成，Allegro 布局进行中。
+            基于 ZU07 MPSoC 的多光口载板：2 组 2×4 SFP+ 共 16 口 + 1 路 QSFP+（4 通道）；QSFP+ 恢复时钟经 LMK00304 扇出 4 路差分时钟到 GTH Quad 223–226，驱动 16 口 SFP+ 时钟分发；CDCM61002 提供 25 MHz 本地参考，TXS0108E 跨压域管理总线——Cadence OrCAD 原理图完成，Allegro 布局进行中。
           </li>
           <li>
             <strong class="text-fg-100">板级仿真与调试。</strong>

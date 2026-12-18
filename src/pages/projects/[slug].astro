@@ -69,15 +69,15 @@ const coverIsSvg = Boolean(cover?.endsWith('.svg'));
       )
     }
 
-    <!-- 正文（背景/架构/亮点/演示/成果 按 md 内小节组织） -->
-    <div class="prose-md mt-4">
-      <Content />
-    </div>
-
-    <!-- 内置数据演示（按 demo 数组顺序渲染） -->
+    <!-- 内置数据演示（放在正文最前面，按 demo 数组顺序渲染） -->
     {demo?.includes('acoustic-flow') && <AcousticFlowDemo />}
     {demo?.includes('fir-wave') && <FirWaveDemo />}
     {demo?.includes('mod-threshold') && <ModThresholdDemo />}
+
+    <!-- 正文（背景/架构/亮点/成果 按 md 内小节组织） -->
+    <div class="prose-md mt-4">
+      <Content />
+    </div>
 
     <!-- ⑦ 相关资源 -->
     {

@@ -4,14 +4,14 @@ group: hardware
 tier: featured
 weight: 5
 period: 2026.12 ~ 至今 · 在研
-tags: [Cadence OrCAD, Allegro, ZU07 MPSoC, SFP+, QSFP+, 时钟树, 高速接口]
+tags: [Cadence OrCAD, Allegro, ZU07 MPSoC, SFP+, QSFP+, 时钟分发, 高速接口]
 cover: /assets/diagrams/zu07-carrier.svg
-coverAlt: 架构图：MZU07A 核心板经三组 BTB 连接器扩展 2 组 2×4 SFP+ 与 QSFP+ 光口，配 CDCM61002/LMK00304 参考时钟树
-summary: 面向多光口互连与时间同步的在研载板——为 ZU07 MPSoC 规划 12 路高速 SerDes 光互连（2 组 2×4 SFP+ + 1 路 QSFP+）、CDCM61002/LMK00304 同源参考时钟树与 TXS0108E 跨压域管理总线；原理图完成、网表核查通过，当前进入 Allegro 布局。
+coverAlt: 架构图：QSFP+ 恢复时钟经 GT_REFCLK_OUT_P/N 送入 LMK00304，扇出 4 路差分时钟到 GTH_223–226 驱动 2×2×4 SFP+ 共 16 口；CDCM61002 提供 25 MHz 本地参考
+summary: 面向多光口光互连与时间同步的在研载板——2×2×4 SFP+ 共 16 口 + 1 路 QSFP+（4 通道）；QSFP+ 恢复时钟经 GT_REFCLK_OUT_P/N 送入 LMK00304，四路扇出到 GTH Quad 223–226 驱动 16 口 SFP+ 时钟分发；本地 25 MHz 晶振 + CDCM61002 提供参考；配套 TXS0108E 跨压域管理总线；原理图完成，Allegro 布局中。
 metrics:
-  - { label: 光互连通道, value: 12 路 SerDes }
-  - { label: 光口配置, value: 2×2×4 SFP+ + QSFP+ }
-  - { label: 参考时钟, value: CDCM61002 + LMK00304 }
+  - { label: 光口规模, value: 16 口 SFP+ + QSFP+ 4 通道 }
+  - { label: 时钟路径, value: QSFP+ 恢复 → LMK00304 → 4×GTH }
+  - { label: 本地参考, value: 25 MHz + CDCM61002 }
   - { label: 当前进度, value: 原理图完成 · 布局中 }
 repoNote: 在研项目，原理图与布局源文件暂不公开；本页截图取自 Cadence OrCAD / Allegro 工程只读副本。
 ---
@@ -22,28 +22,32 @@ repoNote: 在研项目，原理图与布局源文件暂不公开；本页截图�
 
 ## 系统架构
 
-页首为系统框图（据 OrCAD 原理图 P02_Block 整理）：核心板通过三组 FX10A 系列 BTB 连接器（168P / 140P / 168P）引出高速收发器与 PS 外设；载板把 12 路 SerDes 分配给 2 组 2×4 SFP+（8 路）与 1 路 QSFP+（4 通道），并配套同源参考时钟树、光模块管理总线电平转换、电源与调试接口。
+页首为时钟分发链路框图（据 OrCAD 原理图与网表 `pstxnet` 整理）：核心板 MZU07A 经三组 FX10A 系列 BTB 连接器（168P / 140P / 168P）引出高速收发器与 PS 外设；载板对外提供 **2 个 2×4 SFP+ 笼子（每笼 8 口，共 16 口）**与 **1 路 QSFP+（4 通道）**，并配套 QSFP+ 恢复时钟分发、管理总线电平转换、电源与调试接口。
 
 ![OrCAD 原理图 · 系统框图页（P02_Block）](/assets/shots/zu07-block.webp)
 
 ## 技术要点
 
-### 1. 12 路 SerDes 光互连通道规划
+### 1. 时钟分发：QSFP+ 恢复时钟 → LMK00304 → 16 口 SFP+
 
-- 2 组 2×4 SFP+（8 路）+ 1 路 QSFP+（4 通道）= **12 路高速 SerDes**，逐通道完成引脚映射与光口笼子（2×4 SFP+ cage / QSFP+ cage）配套。
-- 管理侧信号（I²C、TX_DISABLE、TX_FAULT、RX_LOS、MOD_ABS、RS0/RS1）全部成组引出，按组接入电平转换。
+按网表逐条核对（网络名与连接关系均来自 `pstxnet`）：
 
-### 2. 同源参考时钟树
+1. **本地参考**：25 MHz 有源晶振 → CDCM61002（XIN）。`OUT0_P/N` 送 LMK00304 的 `CLKIN0`；`OUT1_P/N` 经 100 nF 电容（C262/C263）AC 耦合，输出 `GTH_227_CLKP0/N0`（CON1 J3_B21/B22），作为 QSFP+ 所在 GTH Quad 227 的本地参考时钟。
+2. **恢复时钟**：QSFP+ 的 4 路 SerDes 接入 ZU07 收发器，由 CDR 恢复出的时钟经 `GT_REFCLK_OUT_P/N` 从核心板引出（CON1 J3_B4/B5）→ 送入 LMK00304 的 `CLKIN1`（`*CLKIN1/CLKIN1`）。
+3. **时钟源选择**：LMK00304 的 `CLKIN_SEL[1:0]`——`CLKIN_SEL0` 由 FPGA GPIO（CON1 J2_B84）控制，`CLKIN_SEL1` 由 SW5 拨码控制；`00` = CLKin0 本地 CDCM，`01` = CLKin1 恢复时钟，`1X` = OSCin（本板未接晶振，禁用）。原理图红字注明："IO 控制时钟选择时不得拉低 A6"。
+4. **四路扇出到 16 口 SFP+**：LMK00304 四路差分输出 `CLKOUTA0 / A1 / B0 / B1` 各经 100 nF 电容（C270/C268/C266/C264 及对应 N 端）AC 耦合，输出 `GTH_226 / 225 / 224 / 223_CLKP0/N0`（CON1）→ ZU07 的 4 个 GTH Quad（每 Quad 4 路）→ 驱动 2 个 2×4 SFP+ 笼子共 **16 口** 作为时钟分发输出。
 
-- **CDCM61002** 由 25 MHz 本地晶振驱动，产生 GT_REFCLK_OUT_P/N 等参考时钟；
-- **LMK00304** 做时钟扇出与输入选择（CLKIN_SEL[1:0] 支持手动切换晶振 / 板内其他时钟），向核心板与下级连接器同源派发，预留光口恢复时钟接入；
-- 原理图中以红字写明时序约束：IO 控制时钟选择时不得拉低 A6。
+![OrCAD 原理图 · 参考时钟树页（P11_PL_CLOCK）：CDCM61002 → LMK00304 → GTH_227 / GTH_223–226](/assets/shots/zu07-clock.webp)
 
-![OrCAD 原理图 · 参考时钟树页（P11_PL_CLOCK）](/assets/shots/zu07-clock.webp)
+### 2. 光口规模与高速通道
+
+- **2 个 2×4 SFP+ 笼子**（J1 / J2）：每笼 8 口（LA–LD / TA–TD），每口 1 路 TX + 1 路 RX，共 **16 口 SFP+**；
+- **1 路 QSFP+**（J3，38 pin）：4 路 TX + 4 路 RX = **4 通道**；
+- 全部高速差分对（SFP+ 16 口 × 4 根、QSFP+ 4 通道 × 4 根）逐一核对到核心板 BTB 引脚（CON1 的 J1/J2 引脚组），光口笼子封装（2×4 SFP+ cage、QSFP+ cage）按组配套。
 
 ### 3. 光模块管理总线跨压域转换
 
-三片 **TXS0108E**（A / B / C 三页）分别服务两组 SFP+ 与 QSFP+ 管理通路，完成 1.8 V ↔ 3.3 V 跨压域转换；每路离页连接器与网络标签按组命名（A_ / B_ / C_ 前缀），避免跨页同名网络误并。
+三片 **TXS0108E**（A / B / C 三页）分别服务两组 SFP+ 与 QSFP+ 管理通路，完成 1.8 V ↔ 3.3 V 跨压域转换；管理信号 I²C、TX_DISABLE、TX_FAULT、RX_LOS、MOD_ABS、RS0/RS1 成组接入；每路离页连接器与网络标签按组命名（A_ / B_ / C_ 前缀），避免跨页同名网络误并。
 
 ### 4. 电源与调试接口
 
