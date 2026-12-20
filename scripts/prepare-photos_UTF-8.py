@@ -24,6 +24,8 @@ def conceal(img, rect):
 
 
 def save(img, name, quality=85):
+    if "--studio-only" in sys.argv and name not in {"covers/plate", "covers/poe"}:
+        return
     img.save(dest / (name + ".webp"), "WEBP", quality=quality, method=5, exif=b"", xmp=b"")
 
 
@@ -77,6 +79,11 @@ ctl = part(controller, [(37,243),(79,243),(80,240),(120,241),(120,245),(1008,259
     (494,596),(493,624),(467,624),(466,596),(454,596),(453,625),(350,625),(351,593),(276,591),
     (275,610),(257,610),(257,618),(234,618),(233,592),(211,591),(211,610),(146,609),(146,587),(30,581)],
     (1060,795))
+# 新版首页使用两张独立透明实物图，以便切换板卡特写。
+save(scaled(plate, 1240), "covers/plate", 89)
+save(scaled(ctl, 1600), "covers/poe", 90)
+if "--studio-only" in sys.argv:
+    sys.exit(0)
 hero = Image.new("RGBA", (1490,1080))
 for im,w,angle,x,y in [(plate,885,10,325,0),(ctl,1060,-7,39,505)]:
     tile = scaled(im,w).rotate(angle, resample=Image.Resampling.BICUBIC,expand=True)

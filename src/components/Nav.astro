@@ -4,7 +4,7 @@ import { SITE } from '../config';
 const links = [
   { href: '/', label: '首页', exact: true },
   { href: '/projects/', label: '项目' },
-  { href: '/tools/', label: '小工具' },
+  { href: '/tools/', label: '工具' },
   { href: '/about/', label: '关于' },
 ];
 
@@ -13,75 +13,61 @@ const isActive = (href: string, exact?: boolean) =>
   exact ? current === href || current === href.replace(/\/$/, '') : current.startsWith(href) || current.replace(/\/$/, '') === href.replace(/\/$/, '');
 ---
 
-<header
-  class="sticky top-0 z-40 border-b border-ink-700/80 bg-ink-950/90 backdrop-blur supports-[backdrop-filter]:bg-ink-950/75"
->
-  <nav class="mx-auto flex h-14 max-w-5xl items-center justify-between px-4" aria-label="主导航">
-    <a href="/" class="group flex items-center gap-2 font-mono text-sm" aria-label="返回首页">
-      <span class="inline-flex h-6 w-6 items-center justify-center rounded border border-phos-500/60 bg-phos-500/10 text-phos-400">
-        TZ
-      </span>
-      <span class="text-fg-100 group-hover:text-phos-300 transition-colors">{SITE.name}</span>
+<header class="mast">
+  <nav class="shell" aria-label="主导航">
+    <a class="brand" href="/" aria-label="唐泽瀚，返回首页">
+      <svg viewBox="0 0 38 34" width="36" height="32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 8h17L9 19v9M18 27h15M27 7h6L17 23v4"/>
+        <g fill="currentColor" stroke="none"><circle cx="4" cy="8" r="3.2"/><circle cx="9" cy="28" r="3.2"/><circle cx="33" cy="27" r="3.2"/></g>
+      </svg>
+      <span>{SITE.name}</span>
     </a>
-
-    <div class="hidden md:flex items-center gap-1">
-      {
-        links.map((l) => (
-          <a
-            href={l.href}
-            aria-current={isActive(l.href, l.exact) ? 'page' : undefined}
-            class:list={[
-              'rounded-lg px-3 py-2 text-sm transition-colors',
-              isActive(l.href, l.exact)
-                ? 'bg-ink-800 text-phos-300'
-                : 'text-fg-300 hover:bg-ink-850 hover:text-fg-100',
-            ]}
-          >
-            {l.label}
-          </a>
-        ))
-      }
+    <div class="desktop-links">
+      {links.map(l => (
+        <a href={l.href} aria-current={isActive(l.href, l.exact) ? 'page' : undefined}>{l.label}</a>
+      ))}
     </div>
-
-    <!-- 移动端汉堡（≥44×44 触控区） -->
-    <button
-      id="menu-btn"
-      type="button"
-      class="md:hidden inline-flex h-11 w-11 items-center justify-center rounded-lg text-fg-300 hover:bg-ink-850 hover:text-fg-100"
-      aria-expanded="false"
-      aria-controls="mobile-menu"
-      aria-label="打开菜单"
-    >
-      <svg id="icon-open" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-        <path d="M3 5.5h14M3 10h14M3 14.5h14"></path>
-      </svg>
-      <svg id="icon-close" class="hidden" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-        <path d="M5 5l10 10M15 5L5 15"></path>
-      </svg>
+    <a href={SITE.email} class="mail">邮件联系 <span aria-hidden="true">↗</span></a>
+    <!-- 移动端菜单保留键盘焦点与 44 像素触摸区。 -->
+    <button id="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="打开菜单">
+      <svg id="icon-open" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 7h18M2 15h18"/></svg>
+      <svg id="icon-close" class="hidden" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m4 4 14 14M4 18 18 4"/></svg>
     </button>
   </nav>
-
-  <div id="mobile-menu" class="hidden md:hidden border-t border-ink-700/80 bg-ink-950/95">
-    <div class="mx-auto max-w-5xl px-4 py-2">
-      {
-        links.map((l) => (
-          <a
-            href={l.href}
-            aria-current={isActive(l.href, l.exact) ? 'page' : undefined}
-            class:list={[
-              'block rounded-lg px-3 py-3 text-base',
-              isActive(l.href, l.exact)
-                ? 'bg-ink-800 text-phos-300'
-                : 'text-fg-300 hover:bg-ink-850 hover:text-fg-100',
-            ]}
-          >
-            {l.label}
-          </a>
-        ))
-      }
-    </div>
+  <div id="mobile-menu" class="hidden">
+    {links.map(l => <a href={l.href} aria-current={isActive(l.href,l.exact) ? 'page' : undefined}>{l.label}</a>)}
   </div>
 </header>
+
+<style>
+  .mast { position: sticky; top: 0; z-index: 40; background: #101413f2; backdrop-filter: blur(16px); border-bottom: 1px solid #ffffff12; }
+  nav,.brand,.desktop-links,.mail { display: flex; align-items: center; }
+  nav { height: 75px; justify-content: space-between; }
+  .brand { gap: .7rem; color: var(--accent); }
+  .brand span { font-size: 1.14rem; color: var(--white); letter-spacing: .08em; font-weight: 650; }
+  .desktop-links { gap: clamp(1.7rem,3.3vw,3.15rem); }
+  .desktop-links a,.mail { font-size: .93rem; color: #b6c0bb; line-height: 44px; }
+  .desktop-links a { position: relative; }
+  .mast a[aria-current],.mail:hover,.desktop-links a:hover { color: var(--accent); }
+  .desktop-links a[aria-current]::after { content: ""; position: absolute; inset: auto 0 0; height: 2px; background: currentColor; }
+  .mail { gap: .65rem; font-weight: 550; color: var(--white); }
+  .mail span { color: var(--accent); font-size: 1.2rem; }
+  #menu-btn,#mobile-menu { display: none; }
+  @media (max-width: 767px) {
+    nav { height: 62px; }
+    .brand { gap: .5rem; }
+    .brand svg { width: 30px; }
+    .brand span { font-size: 1rem; }
+    .mail { margin-left: auto; font-size: .84rem; gap: .35rem; }
+    #menu-btn { display: grid; place-items: center; margin: 0 -.55rem 0 .9rem; width: 44px; height: 44px; }
+    .desktop-links { display: none; }
+    :global(html:not(.js)) #menu-btn { display: none; }
+    :global(html:not(.js)) #mobile-menu { display: flex; justify-content: space-between; padding: 0 var(--gutter) .6rem; }
+    :global(html:not(.js)) #mobile-menu a { min-height: 40px; line-height: 40px; }
+    #mobile-menu:not(.hidden) { display: grid; grid-template-columns: 1fr 1fr; gap: .3rem; padding: .8rem var(--gutter) 1rem; border-top: 1px solid var(--rule); }
+    #mobile-menu a { padding: .75rem 1rem; background: var(--surface); border-radius: .45rem; text-align: center; }
+  }
+</style>
 
 <script>
   const btn = document.getElementById('menu-btn');
@@ -98,6 +84,12 @@ const isActive = (href: string, exact?: boolean) =>
     };
     btn.addEventListener('click', () => setOpen(menu.classList.contains('hidden')));
     menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !menu.classList.contains('hidden')) {
+        setOpen(false);
+        btn.focus();
+      }
+    });
     window.addEventListener('resize', () => {
       if (window.innerWidth >= 768) setOpen(false);
     });

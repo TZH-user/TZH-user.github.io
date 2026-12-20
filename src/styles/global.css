@@ -6,18 +6,18 @@
 ------------------------------------------------------------------- */
 @theme {
   /* 面板与背景 */
-  --color-ink-950: #07090c;
-  --color-ink-900: #0b0e13;
-  --color-ink-850: #10141b;
-  --color-ink-800: #151b24;
-  --color-ink-700: #222c3a;
-  --color-ink-600: #313e50;
+  --color-ink-950: #101413;
+  --color-ink-900: #131917;
+  --color-ink-850: #19201d;
+  --color-ink-800: #202824;
+  --color-ink-700: #303b37;
+  --color-ink-600: #425049;
 
-  /* 荧光绿主色（终端/示波器磷光） */
-  --color-phos-300: #a7f3c0;
-  --color-phos-400: #6ee7a0;
-  --color-phos-500: #34d17e;
-  --color-phos-600: #1fa861;
+  /* 作品集重点色 */
+  --color-phos-300: #d3f7b4;
+  --color-phos-400: #bdef94;
+  --color-phos-500: #b3e789;
+  --color-phos-600: #83b762;
   /* 琥珀辅色（告警/高亮数据） */
   --color-amb-400: #fbbf24;
   --color-amb-500: #f59e0b;
@@ -26,9 +26,9 @@
   --color-sig-500: #3b82f6;
 
   /* 文本 */
-  --color-fg-100: #e8edf4;
-  --color-fg-300: #b4bfcd;
-  --color-fg-500: #7f8da0;
+  --color-fg-100: #f2f5ef;
+  --color-fg-300: #bfcbc4;
+  --color-fg-500: #9dada4;
   --color-fg-700: #4b5566;
 
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas,
@@ -46,11 +46,6 @@
   }
   body {
     @apply bg-ink-950 text-fg-100 font-sans antialiased;
-    /* 低调工程网格：仅在大屏显示，移动端省电省渲染 */
-    background-image:
-      linear-gradient(rgba(52, 209, 126, 0.025) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(52, 209, 126, 0.025) 1px, transparent 1px);
-    background-size: 32px 32px;
   }
   ::selection {
     background-color: var(--color-phos-500);
@@ -243,7 +238,7 @@
 .story-cover { min-width:0; }
 .story-cover img { height:auto; max-height:32rem; object-fit:contain; background:#101720; }
 .story-split .story-cover img { aspect-ratio: 1.68; object-fit:cover; }
-.story-split .story-cover .contain-cover { background:#020507; object-fit:contain; }
+.story-split .story-cover .contain-cover { aspect-ratio:auto; object-fit:contain; }
 .story-cover figcaption,.prose-md figcaption { margin:.6rem 0 0; font-size:.81rem; line-height:1.65; color:#a6b7c4; text-align:center; }
 .story-metrics { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); border-block:1px solid #2a3d43; gap:1.2rem; padding:1.1rem 0; margin-top:1.5rem; }
 .story-metrics dt { font-size:.79rem; color:#a6b7c4; }
@@ -270,7 +265,19 @@
 .evidence-grid img { height:auto; aspect-ratio:4/3; object-fit:contain; }
 .evidence-grid img[width="1980"],.evidence-grid img[height="1440"] { aspect-ratio:1; }
 /* 完整软件窗口保留工具栏及上下文面板，使用截图原始比例。 */
-.evidence-grid.software-windows img { aspect-ratio: auto; }
+.project-story .software-windows figure + figure { margin-top: 2.6rem; }
+.project-story .software-windows img { height: auto; }
+.project-story .software-windows figcaption { text-align: left; font-size: .9rem; }
+.project-story .software-windows figure:has(.zoomable) figcaption::after {
+  content: "点图放大 ↗"; color: var(--accent); font-size: .82rem; margin-left: .75rem; white-space: nowrap;
+}
+.project-story .prose-md .layout-progress { display: grid; grid-template-columns: 42% 1fr; gap: 1.75rem; align-items: center; margin-top: 2rem; }
+.project-story .layout-progress figcaption { text-align: left; font-size: .95rem; line-height: 1.95; margin-top: 0; }
+.project-story .layout-progress strong { display: inline-block; margin-bottom: .3rem; }
+@media(max-width: 680px) {
+  .project-story .prose-md .layout-progress { grid-template-columns: 1fr; gap: .8rem; }
+  .project-story .layout-progress figcaption { font-size: .9rem; }
+}
 @media(min-width:760px) {
   .story-split { grid-template-columns:1.05fr 1fr; gap:2.25rem; }
   .story-metrics { grid-template-columns:repeat(4,minmax(0,1fr)); padding:1.35rem 0; gap:.75rem; }
@@ -289,3 +296,83 @@
   .evidence-grid.waves figcaption { font-size:.72rem; }
 }
 @media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
+
+/* 硬件作品集的公共版心与正文。图表在各自组件内保留信号颜色。 */
+:root {
+  color-scheme: dark;
+  --white: #f2f5ef;
+  --accent: #bdef94;
+  --muted: #a7b4ae;
+  --surface: #181f1d;
+  --rule: #303b37;
+  --gutter: clamp(1.2rem, 5vw, 4.5rem);
+}
+.shell, .project-story {
+  width: min(71rem, 100% - 2 * var(--gutter));
+  margin-inline: auto;
+  max-width: none;
+  padding-inline: 0;
+}
+body { background: #101413; font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; }
+h1, h2, h3 { text-wrap: pretty; }
+.kicker, .section-label {
+  display: flex; gap: .72rem; align-items: center; color: var(--accent);
+  font: 500 .8rem/1.6 var(--font-sans); letter-spacing: .045em; text-transform: none;
+}
+.section-label::before { content: ""; display: inline-block; width: 1.8rem; height: 2px; background: var(--accent); }
+.section-title { font-size: clamp(1.55rem,2.5vw,2.1rem); line-height: 1.32; font-weight: 650; letter-spacing: .015em; }
+.page-title { font-size: clamp(2.3rem,4.8vw,3.6rem); line-height: 1.16; font-weight: 670; margin: 1rem 0; }
+.page-intro { font-size: 1.05rem; color: #b8c4bd; line-height: 1.9; max-width: 45em; }
+.page-pad { padding-block: clamp(2.5rem, 5.4vw, 4.9rem) 5rem; }
+.section-head { display: flex; justify-content: space-between; align-items: center; gap: .8rem; flex-wrap: wrap; margin-bottom: 1.7rem; }
+.inline-link { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; font-size: .92rem; color: var(--white); }
+.inline-link:hover, .inline-link span { color: var(--accent); }
+.inline-link span { font-size: 1.15rem; }
+.project-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 3.2rem 1.65rem; }
+@media(max-width: 950px) { .project-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media(max-width: 630px) {
+  .project-grid { grid-template-columns: minmax(0,1fr); row-gap: 2rem; }
+  .section-head { margin-bottom: 1.1rem; }
+  .page-intro { font-size: .95rem; }
+  .page-pad { padding-bottom: 3rem; }
+}
+
+/* 项目页标题、指标和目录共享对齐线，长文另限行宽。 */
+.project-story { padding-block: clamp(2rem,4vw,3.8rem) 4rem; }
+.project-story .back { color: var(--muted); font-size: .87rem; display: inline-flex; gap: .6rem; align-items: center; margin-bottom: 2.2rem; }
+.project-story .back:hover { color: var(--accent); }
+.story-lead h1 { font-size: clamp(1.82rem, 3.3vw, 2.8rem); line-height: 1.29; letter-spacing: -.015em; }
+.story-lead .summary { font-size: 1.04rem; line-height: 1.9; max-width: 31em; color: #c1cec6; margin-top: 1.25rem; }
+.story-lead .tech { color: #a5b4ad; line-height: 1.8; font-size: .85rem; margin-top: 1.25rem; }
+.story-cover img, .prose-md img { border-radius: .55rem; border-color: #37443d; }
+.story-metrics { margin-top: 2.35rem; border-color: var(--rule); padding-block: 1.5rem; }
+.story-metrics dt { color: #aab8b0; font-size: .85rem; }
+.story-metrics div+div { border-color: var(--rule); }
+.story-metrics dd { color: var(--white); font-size: clamp(1rem,1.5vw,1.24rem); }
+.chapter-nav { justify-content: flex-start; gap: .2rem 1.7rem; padding: .65rem 0; margin-top: 0; border-bottom: 1px solid var(--rule); }
+.chapter-nav a { text-decoration: none; color: #c2cec6; gap: .55rem; }
+.chapter-nav a::before { content: attr(data-number); color: var(--accent); font: .76rem var(--font-mono); }
+.chapter-nav a:hover { color: var(--accent); }
+.project-story .prose-md { color: #c9d3cd; font-size: 1.04rem; line-height: 2; margin-top: 3.4rem; }
+.project-story .prose-md h2 { margin-top: 3.35rem; margin-bottom: 1.25rem; font-size: clamp(1.4rem,2.3vw,1.8rem); }
+.project-story .prose-md h2::before { display: none; }
+.project-story .prose-md h2:not(:first-child) { padding-top: 2.8rem; border-top: 1px solid var(--rule); }
+.project-story .prose-md details { background: var(--surface); border-color: var(--rule); }
+.project-story .prose-md summary,.project-story .prose-md a { color: var(--accent); }
+.project-story .prose-md th { font-family: inherit; font-size: .88rem; color: var(--white); background: #202a26; }
+.project-story .prose-md td { padding-block: .9rem; }
+.project-story .prose-md blockquote { background: var(--surface); color: #c3d3c8; border-left-color: var(--accent); }
+.project-story figcaption { color: #a4b5ad; }
+.project-story #aflow { max-width: 64rem; margin-inline: auto; }
+.project-story :is(h2[id], #aflow) { scroll-margin-top: 6rem; }
+.project-story .prose-md figure img { background: #161f1b; }
+@media(max-width:759px) {
+  .project-story .back { margin-bottom: 1.5rem; }
+  .project-story .prose-md { margin-top: 2rem; font-size: .98rem; }
+  .project-story .prose-md h2:not(:first-child) { margin-top: 2rem; padding-top: 1.9rem; }
+  .story-lead .summary { font-size: .96rem; margin-top: .85rem; }
+  .story-lead .tech { margin-top: .85rem; font-size: .81rem; }
+  .story-metrics { margin-top: 1.6rem; padding-block: 1.25rem; }
+  .chapter-nav { gap: 0 .85rem; }
+  .chapter-nav a { gap: .35rem; }
+}

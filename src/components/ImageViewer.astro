@@ -49,7 +49,9 @@
     large.src = src.currentSrc || src.src;
     large.alt = src.alt;
     // 软件全窗口图里的引脚标注较小，放大时至少保留原始图像宽度。
-    stage.style.setProperty('--detail-width', src.hasAttribute('data-native-zoom') ? src.naturalWidth + 'px' : '0px');
+    // 通过目录跳转或画廊翻页时，原图可能还在懒加载，先使用文件标注的宽度。
+    const nativeWidth = src.naturalWidth || Number(src.getAttribute('width')) || 0;
+    stage.style.setProperty('--detail-width', src.hasAttribute('data-native-zoom') ? nativeWidth + 'px' : '0px');
     if (!large.isConnected) stage.append(large);
     caption.textContent = src.closest('figure')?.querySelector('figcaption')?.textContent || src.alt;
     label.textContent = (index + 1) + ' / ' + pictures.length;

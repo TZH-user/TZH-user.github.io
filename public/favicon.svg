@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="7" fill="#07090c"/>
-  <rect x="1.5" y="1.5" width="29" height="29" rx="6" fill="none" stroke="#34d17e" stroke-opacity=".5"/>
-  <!-- 示波器正弦线 -->
-  <path d="M4 16c2.5-7 5.5-7 8 0s5.5 7 8 0 4.5-5.5 8-4" fill="none" stroke="#34d17e" stroke-width="2.2" stroke-linecap="round"/>
-  <circle cx="24" cy="8" r="2.2" fill="#fbbf24"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 38 38">
+  <rect width="38" height="38" rx="8" fill="#101413"/>
+  <g stroke="#bdef94" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M5 11h15L10 21v9M18 29h14M26 10h6L18 24v5"/>
+  </g>
+  <g fill="#bdef94"><circle cx="5" cy="11" r="3"/><circle cx="10" cy="30" r="3"/><circle cx="32" cy="29" r="3"/></g>
 </svg>

@@ -27,7 +27,7 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : As
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     {Astro.site && <link rel="sitemap" href="/sitemap-index.xml" />}
-    <meta name="theme-color" content="#07090c" />
+    <meta name="theme-color" content="#101413" />
     <!-- 微信/分享卡片 -->
     {heroImage && <meta property="og:image" content={Astro.site ? new URL(heroImage, Astro.site).href : heroImage} />}
     <meta property="og:type" content="website" />

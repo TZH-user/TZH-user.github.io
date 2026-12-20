@@ -5,8 +5,8 @@ tier: featured
 weight: 5
 period: 2026.12 至今 · 布局中
 tags: [OrCAD Capture, Allegro, SerDes, White Rabbit, 时钟分配]
-cover: /assets/shots/zu07-layout.webp
-coverAlt: Allegro 布局工作区，飞线表示光口与核心板之间待布的连接
+cover: /assets/covers/optical-ports_UTF-8.svg
+coverAlt: 光口分组示意 · 两组八口 SFP+ 与一口四通道 QSFP+
 summary: 面向 White Rabbit 时间同步应用，完成 16 口 SFP+ 与 1 口 QSFP+ 的载板原理图，正在进行 Allegro 布局。
 metrics:
   - { label: SFP+ 接口, value: 2 组 × 8 口 }
@@ -27,7 +27,10 @@ metrics:
   <figcaption>17 个光口对应 20 条高速收发通道。模块管理信号单独经过电平转换，接入核心板 PL 侧。</figcaption>
 </figure>
 
-**设计进度**　原理图已完成，已在 Allegro 中放置光口笼子并检查互连走向。接下来要检查差分对约束、参考平面连续性和布线空间。当前页面展示的是设计方案，尚无成板同步精度或链路性能实测。
+<figure class="layout-progress">
+  <img src="/assets/shots/zu07-layout.webp" alt="Allegro 布局工作区局部，青色飞线表示光口与核心板之间待布的连接" loading="lazy" />
+  <figcaption><strong>当前进度 · Allegro 布局</strong><br />已完成原理图并放置光口笼子。图中的青色飞线标出了待布的连接，下一步检查差分对约束、参考平面连续性和布线空间。尚无成板同步精度或链路性能实测。</figcaption>
+</figure>
 
 ## 一次跨页网络排错
 
@@ -70,13 +73,13 @@ metrics:
 
 ## Cadence 工程窗口
 
-<div class="evidence-grid software-windows">
+<div class="software-windows">
   <figure>
     <img src="/assets/shots/zu07-cadence-clock.webp" width="2488" height="1440" data-native-zoom="true" loading="lazy" alt="Cadence Allegro System Design Authoring 完整窗口，包含菜单、工具栏、工程树和 P11_PL_CLOCK 原理图" />
-    <figcaption><strong>System Design Authoring</strong><br />在 P11_PL_CLOCK 页核对 U19、U20 的参考时钟输入与选源引脚。</figcaption>
+    <figcaption><strong>System Design Authoring</strong> · 在 P11_PL_CLOCK 页核对 U19、U20 的参考时钟输入与选源引脚。</figcaption>
   </figure>
   <figure>
     <img src="/assets/shots/zu07-allegro-layout.webp" width="2488" height="1440" data-native-zoom="true" loading="lazy" alt="Cadence Allegro PCB Designer 完整窗口，包含设计工作流、工具栏、板卡布局、查找面板与命令区" />
-    <figcaption><strong>Allegro PCB Designer</strong><br />检查光口笼子和连接器的相对位置。青色飞线表示仍待布线的连接。</figcaption>
+    <figcaption><strong>Allegro PCB Designer</strong> · 检查光口笼子和连接器的相对位置。青色飞线表示仍待布线的连接。</figcaption>
   </figure>
 </div>
