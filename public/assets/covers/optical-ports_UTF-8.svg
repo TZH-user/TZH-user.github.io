@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 820 500" width="820" height="500">
+  <title>ZU07 载板光口分组示意</title>
+  <desc>左侧两组各有上下两排、每排四口的 SFP+ 笼子，右侧为一口四通道 QSFP+。位置与尺寸仅作示意。</desc>
+  <defs>
+    <linearGradient id="back" x1="0" y1="1" x2=".8" y2="0">
+      <stop stop-color="#102626"/><stop offset="1" stop-color="#2e4846"/>
+    </linearGradient>
+    <linearGradient id="metal" x1=".09" y1=".1" x2=".95" y2=".63">
+      <stop stop-color="#739197"/><stop offset=".2" stop-color="#bfd1cc"/><stop offset=".4" stop-color="#8ea5aa"/>
+      <stop offset=".62" stop-color="#d5e0db"/><stop offset=".9" stop-color="#8ea6a8"/><stop offset="1" stop-color="#b7c5c0"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2=".5" y2="1">
+      <stop stop-color="#e0eae4"/><stop offset=".35" stop-color="#8ca4a4"/><stop offset=".75" stop-color="#57727a"/><stop offset="1" stop-color="#adbdba"/>
+    </linearGradient>
+    <linearGradient id="side"><stop stop-color="#263842"/><stop offset=".25" stop-color="#576b74"/><stop offset=".7" stop-color="#233440"/><stop offset="1" stop-color="#687c83"/></linearGradient>
+    <linearGradient id="pcb" x1="0" y1="1" x2=".5" y2="0"><stop stop-color="#0d6653"/><stop offset="1" stop-color="#103531"/></linearGradient>
+    <pattern id="pins" width="6" height="10" patternUnits="userSpaceOnUse"><rect width="3" height="10" fill="#d5ae66"/></pattern>
+    <pattern id="air" width="10" height="12" patternUnits="userSpaceOnUse"><circle cx="5" cy="6" r="2.8" fill="#536a70"/><circle cx="5" cy="7" r="2.2" fill="#293d45"/></pattern>
+    <g id="socket">
+      <rect width="62" height="52" rx="2" fill="url(#rim)" stroke="#384d55"/>
+      <path d="M4 46V6h54v40Z" fill="#09121b" stroke="#deebe4" stroke-width="1.4"/>
+      <path fill="#293d47" d="M5 7h52l-7 7H11v25l-6 6z"/>
+      <path fill="#495e63" d="M5 45l9-9h43v9z"/>
+      <path fill="url(#pins)" d="M17 31h36v5H17z"/>
+      <path d="M10 4h13m17 0h12M10 49h12m17 0h13" stroke="#263c40" stroke-width="2"/>
+      <path d="M25 6v4h12V6M23 45v-5h16v5" stroke="#a2b7b8" stroke-width="2" fill="none"/>
+    </g>
+    <g id="channel">
+      <rect width="62" height="180" fill="url(#metal)" stroke="#607880"/>
+      <path d="M3 4v172M60 4v172M4 12h54" fill="none" stroke="#f4f9ee" opacity=".75"/>
+      <path d="M6 15h50v5H6zM19 47h23v9H19zM19 142h23v8H19z" fill="#516a73"/>
+      <path fill="url(#air)" d="M9 68h44v60H9zM9 22h44v18H9z"/>
+      <path d="M10 9h14m13 0h15M14 163h34" stroke="#44575f" stroke-width="3"/>
+    </g>
+    <g id="bank">
+      <path d="M0 106h248l157-180H157z" fill="#051816"/>
+      <path d="M248 0l157-180v104L248 104Z" fill="url(#side)" stroke="#233038"/>
+      <path d="M252 47L402-124M252 55L402-116" fill="none" stroke="#9bb0ad" stroke-width="2"/>
+      <g transform="matrix(1 0 .8722 -1 0 0)">
+        <use xlink:href="#channel"/><use xlink:href="#channel" x="62"/><use xlink:href="#channel" x="124"/><use xlink:href="#channel" x="186"/>
+      </g>
+      <use xlink:href="#socket"/><use xlink:href="#socket" x="62"/><use xlink:href="#socket" x="124"/><use xlink:href="#socket" x="186"/>
+      <use xlink:href="#socket" y="52"/><use xlink:href="#socket" x="62" y="52"/><use xlink:href="#socket" x="124" y="52"/><use xlink:href="#socket" x="186" y="52"/>
+      <path d="M0 0h248l157-180M0 104h248" stroke="#e8f1e8" fill="none" stroke-width="2"/>
+    </g>
+    <g id="via"><ellipse rx="10" ry="6" fill="#c8a86d"/><ellipse rx="5" ry="3" fill="#142e30"/></g>
+    <g id="pair" fill="none" stroke="#6cbea2" stroke-width="1.5">
+      <path d="M0 0h40l25-25h33l45-45M0 5h42l25-25h34l45-45"/>
+    </g>
+  </defs>
+  <rect width="820" height="500" fill="url(#back)"/>
+  <g transform="matrix(1 .21 0 1 15 169)">
+    <path d="M-40 160H660l320-368H280Z" fill="#0b1718"/>
+    <path d="M-40 123H660v10H-40Z" fill="#9e9d76"/>
+    <path d="M-40 124H660l320-368H280Z" fill="url(#pcb)" stroke="#72ad94" stroke-width="2"/>
+    <path d="M-20 120H658M0 114H650" stroke="#60a688" opacity=".7"/>
+    <use xlink:href="#via" x="4" y="93"/><use xlink:href="#via" x="639" y="96"/>
+    <use xlink:href="#pair" x="519" y="-186"/><use xlink:href="#pair" x="554" y="-176"/>
+    <use xlink:href="#pair" x="622" y="64"/><use xlink:href="#pair" x="635" y="75"/>
+    <use xlink:href="#bank" x="17"/>
+    <use xlink:href="#bank" x="285"/>
+    <g transform="translate(548 52)">
+      <path d="M0 52h83l157-180h-83Z" fill="#091e1b"/>
+      <path d="M83 0l157-180v52L83 52Z" fill="url(#side)"/>
+      <g transform="matrix(1 0 .8722 -1 0 0) scale(1.34 1)"><use xlink:href="#channel"/></g>
+      <use xlink:href="#socket" transform="scale(1.34 1)"/>
+    </g>
+    <path fill="none" stroke="#d4edd8" stroke-width="2" d="M17 116v-5h248v5m20 0v-5h248v5m15 0v-5h83v5"/>
+  </g>
+</svg>

@@ -10,17 +10,16 @@ export const SITE = {
   /** 拼音名（英文场合） */
   nameEn: 'Tang Zehan',
   /** 一句话定位 */
-  tagline: '硬件方向 · 单板硬件 / PCB 设计 / 板级仿真',
-  /** 二维码落地页的一句话（About 页复用） */
-  intro:
-    '2028 届，桂林电子科技大学导航工程本科在读。方向：单板硬件 / PCB 设计 / 板级仿真——从原理图、PCB 布局布线、SIwave 板级仿真，到 BOM、打样贴片与板级调试的完整板卡闭环。做过四层声学相机主控板与十二悬臂阵列板、低噪声 ±5 V 电源模块，正在用 Cadence OrCAD / Allegro 设计 ZU07 多光口高速载板。',
+  tagline: '服务器单板硬件开发实习 · PCB 设计与板级调试',
+  /** 首页与关于页共用的岗位及设计经历摘要 */
+  intro: '2028 届，桂林电子科技大学导航工程本科在读。独立设计声学相机的四层主控板和 132 麦阵列板，核对 BOM 与贴装资料，跟进 SMT 贴片并完成回板调试。目前在做 ZU07 多光口载板的 Allegro 布局。',
   /** 邮箱 */
   email: 'mailto:1815222138@qq.com',
   /** 外链 */
   github: 'https://github.com/TZH-user',
   gitee: 'https://gitee.com/bending-the-willow-branches',
   /** 备案前引导（微信内打开提示） */
-  wechatTip: '本站直连国内节点；若微信内加载异常，点击右上角"在浏览器打开"。',
+  wechatTip: '欢迎通过邮件联系我，交流硬件开发实习、板卡设计或项目细节。',
 } as const;
 
 export type SiteConfig = typeof SITE;

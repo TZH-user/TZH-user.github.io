@@ -3,68 +3,55 @@ import type { CollectionEntry } from 'astro:content';
 
 interface Props {
   project: CollectionEntry<'projects'>;
-  /** 首屏卡片不懒加载 */
   eager?: boolean;
-  /** 首页精选卡片用大图，列表页用横图 */
-  size?: 'lg' | 'sm';
 }
 
-const { project, eager = false, size = 'sm' } = Astro.props;
-const { title, cover, coverAlt, summary, tags, metrics, tier, period } = project.data;
-const href = `/projects/${project.id}/`;
-const isSvg = Boolean(cover?.endsWith('.svg'));
+const { project, eager = false } = Astro.props;
+const { title, cover, coverAlt, summary, tags, period, tier } = project.data;
+const featured = tier === 'featured';
+const topics: Record<string, string> = {
+  'acoustic-cam-fpga': 'PCB 设计与 SMT 交付',
+  'zu07-optical-carrier': '高速接口与时钟',
+  'low-noise-power': '电源设计与验证',
+};
 ---
 
-<article
-  class:list={[
-    'panel panel-hover group relative flex flex-col overflow-hidden',
-    size === 'lg' ? 'sm:col-span-2' : '',
-  ]}
->
-  {cover && (
-    <a href={href} class="block overflow-hidden" tabindex="-1" aria-hidden="true">
-      <img
-        src={cover}
-        alt={coverAlt ?? `${title} 配图`}
-        width={size === 'lg' ? 1200 : 800}
-        height={size === 'lg' ? 640 : 450}
-        loading={eager ? 'eager' : 'lazy'}
-        decoding="async"
-        class:list={[
-          'w-full border-b border-ink-700 transition-transform duration-300 group-hover:scale-[1.02]',
-          isSvg ? 'object-contain bg-[#0f1420]' : 'object-cover',
-          size === 'lg' ? 'h-56 sm:h-64' : 'h-44',
-        ]}
-      />
-    </a>
-  )}
-  <div class="flex flex-1 flex-col gap-3 p-4 sm:p-5">
-    <div class="flex items-center justify-between gap-2 font-mono text-xs">
-      <span class:list={[tier === 'featured' ? 'text-phos-400' : 'text-fg-500']}>
-        {tier === 'featured' ? '★ 精选' : '· 项目'}
-      </span>
-      <span class="text-fg-500">{period}</span>
+<article>
+  <a href={'/projects/' + project.id + '/'}>
+    {cover && (
+      <div class:list={['cover', { drawing: cover.endsWith('.svg') }]}>
+        <img src={cover} alt={coverAlt ?? title}
+          width="800" height="500" loading={eager ? 'eager' : 'lazy'} decoding="async" />
+        {project.id === 'zu07-optical-carrier' && <span>结构示意</span>}
+      </div>
+    )}
+    <div class="meta">
+      <span>{topics[project.id] ?? tags[0]}</span>
+      <span>{period}</span>
     </div>
-    <h3 class="text-lg font-semibold leading-snug text-fg-100">
-      <a href={href} class="after:absolute after:inset-0 after:content-[''] hover:text-phos-300 transition-colors">
-        {title}
-      </a>
-    </h3>
-    <p class="text-sm leading-relaxed text-fg-300 line-clamp-3">{summary}</p>
-    {
-      metrics.length > 0 && (
-        <div class="mt-auto grid grid-cols-2 gap-2 pt-2">
-          {metrics.slice(0, 2).map((m) => (
-            <div class="stat-cell">
-              <div class="font-mono text-sm text-amb-400">{m.value}</div>
-              <div class="mt-0.5 text-xs text-fg-500">{m.label}</div>
-            </div>
-          ))}
-        </div>
-      )
-    }
-    <div class="flex flex-wrap gap-1.5 pt-1">
-      {tags.slice(0, 5).map((t) => <span class="tag">{t}</span>)}
-    </div>
-  </div>
+    <h3>{title}<span aria-hidden="true">↗</span></h3>
+    <p>{summary}</p>
+    {!featured && <small>{tags.slice(1, 4).join('　/　')}</small>}
+  </a>
 </article>
+
+<style>
+  article { min-width: 0; }
+  a { display: block; height: 100%; overflow-wrap: anywhere; }
+  .cover { position: relative; overflow: hidden; border-radius: .64rem; background: #10191b; aspect-ratio: 1.64; }
+  img { width: 100%; height: 100%; object-fit: cover; }
+  .drawing img { object-fit: contain; }
+  .cover span { position: absolute; bottom: .7rem; right: .85rem; font-size: .7rem; color: #c7d3da; }
+  .meta { display: flex; flex-wrap: wrap; gap: .2rem .7rem; justify-content: space-between; padding: 1.18rem 0 .65rem; line-height: 1.5; font-size: .78rem; color: var(--muted); }
+  .meta span:first-child { color: var(--accent); }
+  h3 { display: flex; justify-content: space-between; align-items: baseline; gap: .75rem; font-size: clamp(1.12rem,1.6vw,1.35rem); font-weight: 650; line-height: 1.45; }
+  h3 span { font-size: 1.12rem; font-weight: 400; color: var(--muted); }
+  a:hover h3,a:hover h3 span { color: var(--accent); }
+  p { margin-top: .68rem; font-size: .94rem; line-height: 1.82; color: #b2bfb6; }
+  small { display: block; margin-top: .7rem; font-size: .78rem; color: var(--muted); }
+  @media(prefers-reduced-motion:no-preference) and (hover:hover) {
+    img,h3,h3 span { transition: color .2s, transform .45s; }
+    a:hover img { transform: scale(1.035); }
+    a:hover h3 span { transform: translate(2px,-2px); }
+  }
+</style>

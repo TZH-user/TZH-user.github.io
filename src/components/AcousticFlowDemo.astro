@@ -1,664 +1,184 @@
 ---
 /**
- * 声学相机工作流五段演示（数据驱动，素材全部来自项目实测存档）
- * 段落：PDM 采集 → FPGA 定点抽取链 → 上行帧/突发锁存 → 相干对齐+CBF → 空间热力图
- * 参数引自项目 README/《定点化规格》/上位机源码（cbf_core.py 等）；
- * 第①段阵列按库内真实坐标渲染（arms12_x10 CSV，12 臂 × 10 麦全阵列，Zynq 世代主参考），
- * 坐标由 scripts/gen-arm-array.mjs 生成；已上板首代为 34 麦三臂（页首摆位图）。
+ * ①④⑤ 使用 120 麦坐标进行远场仿真，②③ 回放 10 通道定点回归片段。
+ * 34 麦样机存档与 132 麦实物另列。两组演示没有串接成一次采集。
  */
 import armArray from '../lib/data/arm-array.json';
+import trace from '../lib/data/acoustic-trace_UTF-8.json';
 
-// ---- ① 全阵列（真实坐标：12 臂 × 10 麦，r=0.18→1.0 m，相邻臂错开 30°）----
-const CX = 205;
-const CY = 172;
-const SCL = 126 / armArray.maxR; // px/mm，1 m 半径 → 126 px
-const SPK = { x: 468, y: 172 };
-const mics = armArray.mics.map((m) => {
-  const x = CX + m.x * SCL;
-  const y = CY - m.y * SCL;
-  const dist = Math.hypot(SPK.x - x, SPK.y - y);
-  // 波前半径 r(t) = 21 + 409·(t/3.6)，麦克风在波前到达时点亮
-  const pd = +Math.max(0, (dist - 21) / 113.6).toFixed(2);
-  return { ...m, x, y, pd };
-});
-// 每臂一条折线（10 麦按臂内序号连接，勾出 12 条螺旋臂）
-const armD: Record<number, string> = {};
-for (const m of mics) (armD[m.arm] ??= []).push(`${m.x.toFixed(1)} ${m.y.toFixed(1)}`);
-const armPolys = Object.entries(armD).map(([a, pts]) => ({ arm: +a, d: 'M ' + pts.join(' L ') }));
-const mic1 = mics.find((m) => m.i === 1)!;
-const mic120 = mics.find((m) => m.i === 120)!;
-const R_OUT = armArray.maxR * SCL;
-
-// ---- ② ΣΔ 一比特流（1 kHz 正弦的 PDM，示意生成）----
-function pdmPath(x0: number, y: number, width: number, cycles: number, amp: number) {
-  const step = 5;
-  let acc = 0;
-  const seg: string[] = [`M ${x0} ${y - amp}`];
-  let prev = 1;
-  for (let x = 0; x <= width; x += step) {
-    acc += 0.85 * Math.sin((2 * Math.PI * cycles * x) / width);
-    let bit: number;
-    if (acc > 0) { bit = 1; acc -= 1.35; } else { bit = -1; acc += 1.35; }
-    if (bit !== prev) seg.push(`L ${x0 + x - step / 2} ${y - amp * bit}`);
-    seg.push(`L ${x0 + x} ${y - amp * bit}`);
-    prev = bit;
-  }
-  return seg.join(' ');
-}
-function sinePath(x0: number, y: number, width: number, cycles: number, amp: number) {
-  const pts: string[] = [];
-  for (let x = 0; x <= width; x += 4) {
-    pts.push(`${x0 + x},${(y - amp * Math.sin((2 * Math.PI * cycles * x) / width)).toFixed(1)}`);
-  }
-  return 'M ' + pts.join(' L ');
-}
-const pdmD = pdmPath(96, 44, 420, 3, 15);
-const sineD = sinePath(96, 112, 420, 3, 26);
-
-const chain = [
-  { t: 'PDM 1-bit', s: '2.048 MHz', b: '1b' },
-  { t: 'CIC 抽取', s: 'R=128 · N=4 · 31b 回卷', b: '31b' },
-  { t: '4 级差分', s: '32b 不回卷', b: '32b' },
-  { t: '>>12 舍入+饱和', s: 'round-half-up', b: '18b' },
-  { t: '补偿 FIR', s: '72-tap · 18×18 Q1.17 · 48b 累加', b: '48b' },
-  { t: '>>10 → PCM', s: 'Q1.23 · 16 kHz', b: '24b' },
-  { t: '直流阻隔', s: '一阶 · ≈20 Hz', b: '24b' },
-];
-
-const maps = [
-  {
-    src: '/assets/demo/acoustic-cbf-verify120.webp',
-    w: 1400, h: 700,
-    label: '1 kHz 合成源验证帧',
-    note: '全圆方位扫描（阵列坐标系），峰值 120°/-10°，31/34 麦参与——与预期方向精确一致',
-  },
-  {
-    src: '/assets/demo/acoustic-cbf-broadband.webp',
-    w: 1080, h: 600,
-    label: '宽带 2500–8000 Hz · 12 频带',
-    note: '±60° 视场，峰值 45°/-30°，34 麦，turbo 色标 + 峰值星标',
-  },
-  {
-    src: '/assets/demo/acoustic-cbf-1khz.webp',
-    w: 1160, h: 644,
-    label: '单音 1 kHz 诊断帧',
-    note: '±60° 视场，峰值 50°/0°，32 麦参与（坏麦门限自动剔除）',
-  },
-];
-
+const model = armArray.mics.map(({ x, y }) => [x / 1000, y / 1000]);
 const stages = [
-  { id: 's1', label: '① 听 · PDM 采集', hint: '120 麦全阵列 · 2.048 MHz' },
-  { id: 's2', label: '② 洗 · 定点抽取链', hint: 'CIC→差分→FIR→DC' },
-  { id: 's3', label: '③ 传 · 帧上行', hint: '288bit 帧 + 突发锁存' },
-  { id: 's4', label: '④ 算 · 对齐+CBF', hint: 'Goertzel · 时戳对齐' },
-  { id: 's5', label: '⑤ 看 · 空间热力图', hint: '方位×俯仰 · ~2.5 s/轮' },
+  { name: '波前', full: '阵列采集', source: '120 麦坐标模型', title: '同一声波，先后抵达',
+    text: '改变声源方位，迎着声源的麦克风先收到信号。图中亮带表示波前，亮点表示波前刚扫过的麦克风。',
+    reading: '最早与最晚到达的时间差', note: '平面波 · 2 kHz · 声速 343 m/s' },
+  { name: '抽取', full: '定点抽取', source: '10 通道回归 · CH6', title: '把脉冲密度还原为幅值',
+    text: '上图截取一个采样周期内的 128 个输入位。下图回放四阶 CIC 抽取、72 抽头 FIR 补偿和直流阻隔后的 PCM，保留滤波延迟。',
+    reading: '当前窗口内的高电平位数', note: '2.048 MHz ÷ 128 → 16 kHz' },
+  { name: '组帧', full: '串行组帧', source: '10 通道回归 · 帧格式示意', title: '十路采样装入同一帧',
+    text: '每行是一路 24 位 PCM，亮格为 1，暗格为 0。十路共占 240 位，再加同步字、组号、帧计数和校验，共 288 位。',
+    reading: '当前通道的 24 位补码', note: '9.216 Mbps · CH0 先发 · CRC8' },
+  { name: '扫描', full: '相干扫描', source: '120 麦坐标模型', title: '沿候选方向补偿相位',
+    text: '把各麦的信号按候选方向对齐，再相加。方向吻合时，相位一致，叠加功率最大。曲线显示仰角固定在 30° 时的扫描结果。',
+    reading: '扫描方位与相对功率', note: '常规波束形成（CBF） · 步长 1°' },
+  { name: '成像', full: '空间成像', source: '120 麦坐标模型', title: '在二维功率图中找峰值',
+    text: '对每组方位和仰角计算相干功率。十字标记最强方向。拖动方位滑块，观察主瓣如何移动，旁瓣如何变化。',
+    reading: '峰值方位 / 仰角', note: '仰角 0° 至 60° · 峰值归一到 0 dB' },
+];
+const records = [
+  { src: 'fir-response', w: 875, h: 656, label: 'MATLAB 定点模型', note: '四阶 CIC 与 72 抽头 FIR 的总频率响应' },
+  { src: 'closure-30deg', w: 875, h: 656, label: '120 通道闭环仿真', note: '2 kHz 合成声源 · 设定方位 30°，峰值 30°' },
+  { src: 'cbf-verify120', w: 1400, h: 700, label: '34 麦配置 · 合成源验证', note: '1 kHz · 31 麦参与 · 峰值 120° / −10°' },
+  { src: 'cbf-broadband', w: 1080, h: 600, label: '34 麦样机 · 宽带采集', note: '2.5–8 kHz · 34 麦参与 · 峰值 45° / −30°' },
+  { src: 'cbf-1khz', w: 1160, h: 644, label: '34 麦样机 · 单音诊断', note: '1 kHz · 32 麦参与 · 峰值 50° / 0°' },
 ];
 ---
-<section id="aflow" class="aflow mt-12 panel p-4 sm:p-6" aria-label="工作流演示：从 PDM 比特流到空间热力图">
-  <header class="flex flex-wrap items-end justify-between gap-3">
-    <div>
-      <p class="kicker">workflow demo · 参数与图均取自项目存档</p>
-      <h2 class="mt-2 text-xl font-semibold text-fg-100 sm:text-2xl">从 PDM 比特流到空间热力图</h2>
-      <p class="mt-2 max-w-3xl text-sm leading-7 text-fg-300">
-        一台"看得见声音方向"的相机：麦克风阵列<b class="text-phos-300">听</b>声，芯片把一比特流<b class="text-phos-300">洗</b>净，
-        按<b class="text-phos-300">传</b>输帧送进上位机，<b class="text-phos-300">算</b>出声源方向，屏幕上就<b class="text-phos-300">看</b>见一张热力图——五步，每步几秒。
-      </p>
-    </div>
-    <div class="aflow-ctl flex items-center gap-2" hidden>
-      <button type="button" class="aflow-btn" data-aflow-toggle aria-pressed="true" aria-label="暂停/播放自动演示">⏸ 暂停</button>
-    </div>
-  </header>
+<section id="aflow" class="aflow mt-12" aria-labelledby="aflow-title" data-model={JSON.stringify(model)} data-trace={JSON.stringify(trace)}>
+  <p class="kicker">信号链交互演示</p>
+  <h2 id="aflow-title" class="mt-2 text-xl font-semibold text-fg-100 sm:text-2xl">从 PDM 比特流到空间热力图</h2>
+  <p class="intro">波前、扫描和成像使用 120 麦坐标模型。抽取和组帧回放 10 通道仿真数据。下方另附样机采集记录。</p>
 
-  <!-- 段落切换条（无 JS 时隐藏、五段顺序展开） -->
-  <div class="aflow-tabs mt-4" hidden>
-    <div class="flex flex-wrap gap-1.5" role="tablist" aria-label="工作流段落">
+  <div class="bench">
+    <div class="aflow-tabs" role="tablist" aria-label="信号处理步骤" hidden>
       {stages.map((st, i) => (
-        <button type="button" role="tab" class="aflow-tab" data-aflow-tab data-i={i} aria-selected={i === 0}>
-          <span>{st.label}</span>
-          <small>{st.hint}</small>
+        <button type="button" role="tab" data-aflow-tab id={'aft-' + i} aria-controls={'afp-' + i}
+          aria-selected={i === 0} aria-label={st.full} tabindex={i ? -1 : 0}>
+          <span>0{i + 1}</span><b>{st.full}</b><strong>{st.name}</strong>
         </button>
       ))}
     </div>
-    <div class="aflow-progress mt-2" aria-hidden="true"><i data-aflow-bar></i></div>
+    <div class="workbench">
+      <div class="screen" hidden>
+        <canvas width="1040" height="660" role="img" aria-label="阵列波前与麦克风到达时差"></canvas>
+      </div>
+      <div class="readouts">
+        {stages.map((st, i) => (
+          <section data-aflow-panel id={'afp-' + i} aria-label={st.full}>
+            <span class="source">{st.source}</span>
+            <h3>{st.title}</h3>
+            <p>{st.text}</p>
+            <div class="meter" hidden><span>{st.reading}</span><b data-reading></b></div>
+            <small>{st.note}</small>
+          </section>
+        ))}
+        <div class="azimuth" hidden>
+          <label for="af-angle">声源方位 <b data-angle>+30°</b></label>
+          <input type="range" id="af-angle" min="-60" max="60" step="1" value="30" />
+          <div aria-hidden="true"><span>−60°</span><span>0°</span><span>+60°</span></div>
+        </div>
+        <div class="trace-note" hidden>输入来自 MATLAB 激励，输出来自 RTL 回归。拖动进度条可查看不同采样点和通道。</div>
+      </div>
+    </div>
+    <div class="transport" hidden>
+      <button type="button" data-aflow-toggle>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+          <path data-play-icon d="M3 1.5 14 8 3 14.5Z" />
+          <path data-pause-icon d="M3 2H7V14H3ZM9 2H13V14H9Z" />
+        </svg>
+        <span>播放</span>
+      </button>
+      <input type="range" min="0" max="5000" value="0" step="1" aria-label="演示进度" data-aflow-seek />
+      <span class="count" aria-hidden="true">01 / 05</span>
+    </div>
   </div>
 
-  <div class="aflow-stage mt-5">
-    <!-- ① PDM 采集 -->
-    <section data-aflow-panel aria-label="① 听 · PDM 采集">
-      <div class="grid gap-5 lg:grid-cols-[1.2fr_1fr]">
-        <figure class="m-0">
-          <svg viewBox="0 0 560 340" class="w-full" role="img" aria-label="120 麦克风全阵列（真实坐标）与声波波前动画">
-            <!-- 波前（从音箱向阵列扩散，R=430 ±22°） -->
-            <g class="aflow-wfs" fill="none" stroke="#34d17e" stroke-width="2">
-              {[0, 0.9, 1.8, 2.7].map((d) => (
-                <path
-                  d="M 69.3 10.9 A 430 430 0 0 0 69.3 333.1"
-                  style={`--wd:${d}s`}
-                  class="aflow-wf"
-                />
-              ))}
-            </g>
-            <!-- 阵列口径圈 -->
-            <circle cx={CX} cy={CY} r={R_OUT + 8} fill="#0d1219" stroke="#3a4a5e" stroke-dasharray="6 4" />
-            <circle cx={CX} cy={CY} r={R_OUT} fill="none" stroke="#2c3a4a" />
-            <circle cx={CX} cy={CY} r={mic1.r * SCL} fill="none" stroke="#22303e" />
-            <!-- 0° 射线 -->
-            <line x1={CX + 20} y1={CY} x2={SPK.x - 30} y2={SPK.y} stroke="#f87171" stroke-width="1.4" stroke-dasharray="3 5" opacity="0.7" />
-            <text x={CX + 150} y={CY - 12} fill="#f19a9a" font-size="11">0° 射线</text>
-            <!-- 12 条螺旋臂（每臂 10 麦连线） -->
-            {armPolys.map(({ arm, d }) => (
-              <path
-                d={d}
-                fill="none"
-                stroke={arm % 2 ? '#2a9d63' : '#256d8f'}
-                stroke-width="1"
-                opacity="0.55"
-              />
-            ))}
-            <!-- 120 麦克风（真实坐标，波前到达时点亮） -->
-            {mics.map((m) => (
-              <circle cx={m.x} cy={m.y} r="3.1" class="aflow-mic" fill="#3ddc84" style={`--pd:${m.pd}s`} />
-            ))}
-            <!-- 位号标注 -->
-            <circle cx={mic1.x} cy={mic1.y} r="5" fill="none" stroke="#ffd54a" stroke-width="1.4" />
-            <text x={mic1.x + 9} y={mic1.y + 4} fill="#ffd54a" font-size="10.5" font-weight="600">M1</text>
-            <circle cx={mic120.x} cy={mic120.y} r="5" fill="none" stroke="#ffd54a" stroke-width="1.4" />
-            <text x={mic120.x + 9} y={mic120.y + 12} fill="#ffd54a" font-size="10.5" font-weight="600">M120</text>
-            <text x={CX} y={CY + R_OUT + 26} fill="#7b8ea3" font-size="12" text-anchor="middle">120 麦全阵列 · 12 臂 × 10 · 半径 1 m（真实坐标渲染）</text>
-            <!-- 音箱 -->
-            <rect x={SPK.x} y={SPK.y - 32} width="30" height="64" rx="4" fill="#2a3f5f" stroke="#4a6a94" />
-            <circle cx={SPK.x + 15} cy={SPK.y} r="10" fill="none" stroke="#7d9cc4" />
-            <circle cx={SPK.x + 15} cy={SPK.y} r="4" fill="#7d9cc4" />
-            <text x={SPK.x + 15} y={SPK.y + 84} fill="#9db3cc" font-size="12" text-anchor="middle">声源（标定）</text>
-          </svg>
-          <figcaption class="mt-2 text-xs leading-6 text-fg-500">
-            同一声波到达每只麦克风的时间差不同——波前扫过时各麦依次点亮，这个微小时间差就是声源定位的物理依据。
-            12 条臂各旋 4 圈、相邻臂错开 30°，把整个圆盘铺满；坐标取自库内 arms12_x10 CSV。
-          </figcaption>
+  <details class="archive">
+    <summary>验证与成像存档 <span>MATLAB / 34 麦样机</span></summary>
+    <p>采集帧以 0xA5C3 同步字开头，CRC8 覆盖组号、帧计数和十路 PCM。上位机用 B 命令锁存每通道 32 个样本，再按时间戳对齐各组数据。单音模式用 Goertzel 提取每麦的复幅值，再按方向补偿相位并求和。图中角度依次表示方位和俯仰。</p>
+    <div class="record-grid">
+      {records.map((r) => (
+        <figure>
+          <img src={'/assets/demo/acoustic-' + r.src + '.webp'} width={r.w} height={r.h}
+            alt={r.label + '，' + r.note} loading="lazy" decoding="async" />
+          <figcaption><b>{r.label}</b> · {r.note}</figcaption>
         </figure>
-        <ul class="m-0 grid list-none content-start gap-2.5 p-0 text-sm">
-          <li class="aflow-chip"><b>听什么：一比特的"沙沙"声</b><span>MEMS 麦克风输出 PDM 调制比特流，1-bit @ 2.048 MHz， CPLD 同源扇出、19 线 FPC 进板</span></li>
-          <li class="aflow-chip"><b>两代阵列，一条链路</b><span>全阵列 120 麦（本图，Zynq 世代主参考）；已上板首代 34 麦三臂——全扫 34/34 通过，RMS 一致性 ±4.9 dB</span></li>
-          <li class="aflow-chip"><b>节奏有多紧</b><span>clk_sys = 147.456 MHz = 72 × PDM，一个 PDM 周期只有 18 拍计算窗</span></li>
-          <li class="aflow-chip"><b>先保证听得对</b><span>逐麦健康门限：坏麦/嫌疑麦自动剔除，有效麦不足 4 个即报警</span></li>
-        </ul>
-      </div>
-    </section>
-
-    <!-- ② FPGA 定点抽取链 -->
-    <section data-aflow-panel aria-label="② FPGA 定点抽取链" hidden>
-      <div class="aflow-chain">
-        {chain.map((c, i) => (
-          <div class="aflow-step" style={`--i:${i}`}>
-            <span class="aflow-bits">{c.b}</span>
-            <b>{c.t}</b>
-            <small>{c.s}</small>
-          </div>
-        ))}
-      </div>
-      <div class="mt-5 grid gap-5 lg:grid-cols-[1.15fr_1fr]">
-        <figure class="m-0">
-          <svg viewBox="0 0 560 150" class="w-full" role="img" aria-label="PDM 一比特流解调为正弦波的示意">
-            <text x="8" y="40" fill="#7b8ea3" font-size="11">1-bit</text>
-            <text x="8" y="54" fill="#5f7186" font-size="10">2.048 MHz</text>
-            <path d={pdmD} fill="none" stroke="#34d17e" stroke-width="1.6" class="aflow-pdm" />
-            <path d="M 60 74 L 60 92" stroke="#3a4a5e" stroke-width="1.4" marker-end="url(#aflow-arrow)" />
-            <text x="72" y="88" fill="#5f7186" font-size="10.5">CIC R=128 抽取 + FIR 补偿</text>
-            <text x="8" y="120" fill="#7b8ea3" font-size="11">24-bit</text>
-            <text x="8" y="134" fill="#5f7186" font-size="10">16 kHz</text>
-            <path d={sineD} fill="none" stroke="#fbbf24" stroke-width="2" class="aflow-sine" pathLength="1" />
-            <defs>
-              <marker id="aflow-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-                <path d="M 0 0 L 10 5 L 0 10 z" fill="#3a4a5e" />
-              </marker>
-            </defs>
-          </svg>
-          <figcaption class="mt-2 text-xs leading-6 text-fg-500">
-            ΣΔ 调制的比特流经抽取与补偿 FIR 还原为干净波形（示意生成，链路参数为真实规格）。
-          </figcaption>
-        </figure>
-        <figure class="m-0">
-          <img src="/assets/demo/acoustic-fir-response.webp" width="875" height="656" loading="lazy" decoding="async" alt="MATLAB 金模型:CIC+FIR 总响应,TAPS=72" class="afig w-full rounded-lg border border-ink-700" />
-          <figcaption class="mt-2 text-xs leading-6 text-fg-500">
-            CIC+FIR 总响应（TAPS=72）—— MATLAB 金模型：通带平直、4 kHz 以上抗混叠滚降。
-          </figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <!-- ③ 帧上行 + 突发锁存 -->
-    <section data-aflow-panel aria-label="③ 帧上行与突发锁存" hidden>
-      <p class="m-0 text-sm leading-7 text-fg-300">
-        每个声道以 <b class="text-fg-100">288 bit 串行帧</b> 上行，上位机再发 <b class="text-amb-400">'B' 命令</b> 锁存跨通道相干突发——两种通道各司其职：
-      </p>
-      <div class="aflow-frame mt-4" aria-label="288bit 串行帧字段">
-        {[
-          { t: 'sync', s: '0xA5C3' },
-          { t: 'id' },
-          { t: 'fcnt' },
-          { t: 'PCM ×10ch', s: '10 × 24 bit' },
-          { t: 'CRC8', s: 'poly 0x07' },
-        ].map((f) => (
-          <div class={`aflow-fld ${f.t.startsWith('PCM') ? 'aflow-fld-wide' : ''}`}>
-            <b>{f.t}</b>
-            {f.s && <small>{f.s}</small>}
-          </div>
-        ))}
-        <i class="aflow-scan" aria-hidden="true"></i>
-      </div>
-      <div class="mt-3 text-xs text-fg-500">288 bit @ 9.216 Mbps 源同步 · CPLD 同源 PDM 时钟 + 同步复位 + 帧计数器跨片对齐 · 实测码率 16 276 样本/s（冻结 16 kHz + 板级时钟 +1.7%）</div>
-      <div class="mt-5 grid gap-4 sm:grid-cols-2">
-        <div class="aflow-chip">
-          <b>突发锁存：'B' 命令</b>
-          <span>7 组 × 10 ch × 32 样本 + 106.25 MHz 时间戳，一组一帧同时锁存</span>
-        </div>
-        <div class="aflow-chip">
-          <b>跨组时间戳对齐</b>
-          <span>上位机按 2³² 回绕展开、统一到同一参考时刻——帧间相位因此锁定，CBF 才是"相干"的</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- ④ 相干对齐 + CBF -->
-    <section data-aflow-panel aria-label="④ 相干对齐与 CBF 扫描" hidden>
-      <div class="grid gap-5 lg:grid-cols-[1fr_1.15fr]">
-        <div>
-          <ol class="m-0 grid list-none gap-2.5 p-0 text-sm">
-            <li class="aflow-chip"><b>Goertzel 单音提取</b><span>对每麦 32 样本突发算单频复幅，不出全 FFT</span></li>
-            <li class="aflow-chip"><b>延迟求和扫描</b><span>按 (方位×俯仰) 网格逐点计算到达时差并求和</span></li>
-            <li class="aflow-chip"><b>幅度补偿</b><span>34 麦 RMS 一致性（±4.9 dB）作为补偿参考，免标定</span></li>
-            <li class="aflow-chip"><b>峰值跟踪</b><span>最大功率方向即声源，约 2.5 s 刷新一轮</span></li>
-          </ol>
-        </div>
-        <figure class="m-0">
-          <div class="aflow-scanbox">
-            <img src="/assets/demo/acoustic-closure-30deg.webp" width="875" height="656" loading="lazy" decoding="async" alt="MATLAB 闭环验证:定点链+CBF 方位扫描,30° 反演误差 0.00°" class="afig w-full rounded-lg border border-ink-700" />
-            <i class="aflow-cursor" aria-hidden="true"></i>
-          </div>
-          <figcaption class="mt-2 text-xs leading-6 text-fg-500">
-            MATLAB 闭环验证：120 通道定点金模型链 + CBF 方位扫描 @2 kHz，30° 声源反演误差 <b class="text-amb-400">0.00°</b>（金色竖线为扫描示意）。
-          </figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <!-- ⑤ 空间热力图 -->
-    <section data-aflow-panel aria-label="⑤ 实测空间热力图" hidden>
-      <p class="m-0 text-sm leading-7 text-fg-300">
-        上位机实时渲染方位×俯仰功率热力图（turbo 色标、峰值星标、坏麦自动剔除）。以下三帧均为 <b class="text-fg-100">sim/ 目录的实测存档</b>：
-      </p>
-      <div class="aflow-maps mt-4">
-        {maps.map((m, i) => (
-          <figure data-aflow-map data-i={i} class="m-0" hidden={i !== 0}>
-            <img src={m.src} width={m.w} height={m.h} loading="lazy" decoding="async" alt={`实测 CBF 热力图：${m.label}`} class="afig w-full rounded-lg border border-ink-700" />
-            <figcaption class="mt-2 flex flex-wrap items-baseline gap-x-3 text-xs leading-6">
-              <b class="text-phos-300">{m.label}</b>
-              <span class="text-fg-500">{m.note}</span>
-            </figcaption>
-          </figure>
-        ))}
-      </div>
-      <div class="aflow-ctl mt-3 flex items-center gap-2" hidden>
-        <button type="button" class="aflow-btn" data-aflow-map-prev aria-label="上一张">←</button>
-        {maps.map((_, i) => (
-          <button type="button" class="aflow-dot" data-aflow-dot data-i={i} aria-label={`第 ${i + 1} 张热力图`} aria-current={i === 0}></button>
-        ))}
-        <button type="button" class="aflow-btn" data-aflow-map-next aria-label="下一张">→</button>
-      </div>
-    </section>
-  </div>
-
-  <p class="mt-5 border-t border-ink-700/60 pt-3 text-xs leading-6 text-fg-500">
-    参数引自《定点化规格》与上位机源码；热力图为上位机实测存档，闭环/响应图为 MATLAB 金模型输出；阵列图为拓扑示意。
-  </p>
+      ))}
+    </div>
+  </details>
 </section>
+<script is:inline src="/assets/demo/acoustic-flow_UTF-8.js" defer></script>
 
 <style>
   .aflow {
+    --rule: #263747;
+    --mint: #79ebbe;
+    --muted: #a0b4c6;
     container-type: inline-size;
   }
-  .aflow-tab {
-    display: inline-flex;
-    flex-direction: column;
-    gap: 1px;
-    border: 1px solid var(--color-ink-600);
-    border-radius: 0.5rem;
-    padding: 0.4rem 0.7rem;
-    text-align: left;
-    color: var(--color-fg-300);
-    font-size: 0.8rem;
-    line-height: 1.35;
-    cursor: pointer;
+  .aflow [hidden] { display: none !important; }
+  .intro,.archive p { margin: .6rem 0 1.2rem; font-size: .94rem; line-height: 1.8; color: #b6c6d5; }
+  .bench { overflow: hidden; background: #0e1721; border-radius: .9rem; border: 1px solid var(--rule); }
+  .aflow-tabs { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); border-bottom: 1px solid var(--rule); }
+  button,summary,input { cursor: pointer; }
+  .aflow-tabs button {
+    min-height: 58px; color: var(--muted); display: flex; gap: .7rem; align-items: center;
+    justify-content: center; font-size: .92rem; position: relative; background: #101b26;
   }
-  .aflow-tab small {
-    color: var(--color-fg-500);
-    font-size: 0.68rem;
+  button:focus-visible { outline-offset: -4px; }
+  .aflow-tabs button + button { border-left: 1px solid var(--rule); }
+  .aflow-tabs button[aria-selected=true] { background: #13332f; box-shadow: inset 0 -3px var(--mint); color: var(--mint); }
+  .aflow-tabs button:hover { color: #e0fff5; }
+  .aflow-tabs span,.count { font: .81rem var(--font-mono); }
+  .aflow-tabs strong { display: none; }
+  .screen { display: grid; align-items: center; background: #08131e; min-width: 0; }
+  canvas { display: block; width: 100%; height: auto; }
+  .readouts { padding: 1.4rem 1.6rem; }
+  .readouts section + section { margin-top: 1.5rem; }
+  [data-ready] .readouts section { margin-top: 0; }
+  .readouts > [aria-hidden=true] { display: none; }
+  .source { color: var(--mint); font-size: .8rem; letter-spacing: .025em; }
+  h3 { color: #f4f8fc; margin: .45rem 0; font-weight: 650; font-size: 1.2rem; line-height: 1.45; }
+  .readouts p { margin: 0; font-size: .91rem; line-height: 1.78; color: #c4d1dd; }
+  .meter { margin: 1rem 0 .18rem; border-top: 1px solid var(--rule); padding-top: .8rem; }
+  .meter span,small,.trace-note,.azimuth div { font-size: .79rem; color: var(--muted); line-height: 1.6; }
+  .meter b { display: block; margin-top: .14rem; font: 600 clamp(1.1rem,2.55cqw,1.5rem)/1.4 var(--font-mono); color: #ffca7e; }
+  .azimuth,.trace-note { margin-top: 1rem; }
+  .azimuth label,.azimuth div { display: flex; justify-content: space-between; align-items: baseline; }
+  .azimuth label { font-size: .87rem; font-weight: 600; }
+  .azimuth b { font: 600 1rem var(--font-mono); color: var(--mint); }
+  .azimuth div { margin-top: -.28rem; font-family: var(--font-mono); }
+  .aflow input { display: block; width: 100%; min-width: 0; height: 2rem; margin: 0; accent-color: var(--mint); touch-action: pan-y; }
+  .transport { display: flex; align-items: center; gap: 1rem; padding: .55rem 1.25rem; border-top: 1px solid var(--rule); }
+  .transport button { display: flex; gap: .4rem; flex: none; align-items: center; color: var(--mint); font-size: .89rem; min-height: 44px; padding: 0 .3rem; font-weight: 600; }
+  .transport input { flex: 1; }
+  .count { flex: none; color: #c3d2e4; }
+  .archive { margin-top: 1rem; padding: .85rem 1rem; background: #101922; border: 1px solid var(--rule); border-radius: .6rem; }
+  .archive summary { font-size: .93rem; color: #a6eace; font-weight: 600; }
+  .archive summary span { color: var(--muted); font-size: .8rem; font-weight: 400; margin-left: .5rem; white-space: nowrap; }
+  .record-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1.2rem 1rem; }
+  .record-grid img { width: 100%; border-radius: .5rem; background: white; }
+  .record-grid figure:nth-child(3) { grid-column: 1/-1; }
+  .record-grid figcaption { color: #b8c6d3; font-size: .83rem; margin-top: .6rem; line-height: 1.7; }
+  .record-grid b { color: #e1edf8; }
+  @container (min-width: 750px) {
+    [data-ready] .workbench { display: grid; grid-template-columns: minmax(0,1.62fr) minmax(322px,1fr); }
+    .readouts { border-left: 1px solid var(--rule); }
+    [data-ready] .readouts { display: flex; flex-direction: column; justify-content: center; min-height: 26rem; }
   }
-  .aflow-tab[aria-selected='true'] {
-    border-color: color-mix(in srgb, var(--color-phos-500) 55%, transparent);
-    color: var(--color-phos-300);
-    background: color-mix(in srgb, var(--color-phos-500) 8%, transparent);
+  @container (max-width: 749px) {
+    /* 五段共用同一网格，按最长的解说保留高度，避免拖动进度条时页面跳动。 */
+    [data-ready] .readouts { display: grid; }
+    [data-ready] .readouts section { grid-area: 1 / 1; }
+    [data-ready] .readouts :is(.azimuth,.trace-note) { grid-area: 2 / 1; }
+    [data-ready] .readouts > [aria-hidden=true] { display: block; visibility: hidden; }
+    .readouts { padding: 1rem 1.1rem; border-top: 1px solid var(--rule); }
+    .aflow-tabs button { gap: .4rem; }
+    h3 { font-size: 1.1rem; }
+    .meter { margin-top: .7rem; padding-top: .55rem; display: flex; flex-wrap: wrap; gap: .15rem .8rem; justify-content: space-between; align-items: baseline; }
+    .meter b { font-size: 1.02rem; min-height: 1.4em; }
+    .azimuth,.trace-note { margin-top: .7rem; }
+    .transport { gap: .65rem; padding: .36rem .9rem; }
   }
-  .aflow-btn {
-    display: inline-flex;
-    align-items: center;
-    height: 2rem;
-    padding: 0 0.7rem;
-    border: 1px solid var(--color-ink-600);
-    border-radius: 0.5rem;
-    color: var(--color-fg-200);
-    font-size: 0.78rem;
-    cursor: pointer;
+  @container (max-width: 555px) {
+    .aflow-tabs button { flex-direction: column; gap: .16rem; font-size: .85rem; min-height: 61px; }
+    .aflow-tabs span { font-size: .72rem; }
+    .aflow-tabs strong { display: block; }
+    .aflow-tabs b { display: none; }
+    .record-grid { grid-template-columns: 1fr; }
+    .readouts p { font-size: .86rem; line-height: 1.7; }
+    .transport { gap: .4rem; padding: .3rem .55rem; }
+    .count { font-size: .72rem; }
   }
-  .aflow-btn:hover {
-    border-color: color-mix(in srgb, var(--color-phos-500) 55%, transparent);
-  }
-  .aflow-dot {
-    width: 1.65rem;
-    height: 0.5rem;
-    border-radius: 999px;
-    border: 1px solid var(--color-ink-600);
-    background: var(--color-ink-800);
-    cursor: pointer;
-  }
-  .aflow-dot[aria-current='true'] {
-    background: var(--color-phos-500);
-    border-color: var(--color-phos-500);
-  }
-  .aflow-progress {
-    height: 2px;
-    border-radius: 999px;
-    background: var(--color-ink-800);
-    overflow: hidden;
-  }
-  .aflow-progress i {
-    display: block;
-    height: 100%;
-    width: 0;
-    background: var(--color-phos-500);
-  }
-  .aflow-chip {
-    border: 1px solid var(--color-ink-700);
-    border-radius: 0.6rem;
-    background: var(--color-ink-900);
-    padding: 0.55rem 0.8rem;
-    line-height: 1.5;
-  }
-  .aflow-chip b {
-    display: block;
-    color: var(--color-fg-100);
-    font-size: 0.82rem;
-  }
-  .aflow-chip span {
-    color: var(--color-fg-500);
-    font-size: 0.75rem;
-  }
-  .afig {
-    background: #fff;
-  }
-  /* ② 链路步骤 */
-  .aflow-chain {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
-    gap: 0.5rem;
-  }
-  .aflow-step {
-    position: relative;
-    border: 1px solid var(--color-ink-700);
-    border-radius: 0.6rem;
-    background: var(--color-ink-900);
-    padding: 0.5rem 0.65rem 0.55rem;
-    line-height: 1.4;
-  }
-  .aflow-step b {
-    display: block;
-    font-size: 0.8rem;
-    color: var(--color-fg-100);
-  }
-  .aflow-step small {
-    color: var(--color-fg-500);
-    font-size: 0.68rem;
-  }
-  .aflow-bits {
-    position: absolute;
-    top: 0.45rem;
-    right: 0.55rem;
-    font-family: ui-monospace, monospace;
-    font-size: 0.66rem;
-    color: var(--color-amb-400);
-  }
-  /* ③ 帧字段条 */
-  .aflow-frame {
-    position: relative;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-    border: 1px dashed var(--color-ink-600);
-    border-radius: 0.7rem;
-    padding: 0.55rem;
-    overflow: hidden;
-  }
-  .aflow-fld {
-    border: 1px solid var(--color-ink-700);
-    border-radius: 0.45rem;
-    background: var(--color-ink-900);
-    padding: 0.4rem 0.7rem;
-    line-height: 1.35;
-  }
-  .aflow-fld b {
-    display: block;
-    font-family: ui-monospace, monospace;
-    font-size: 0.78rem;
-    color: var(--color-sig-400);
-  }
-  .aflow-fld small {
-    color: var(--color-fg-500);
-    font-size: 0.66rem;
-  }
-  .aflow-fld-wide {
-    flex: 1 1 12rem;
-  }
-  .aflow-scan {
-    position: absolute;
-    inset: 0 auto 0 0;
-    width: 26%;
-    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--color-phos-500) 14%, transparent));
-    border-right: 1px solid color-mix(in srgb, var(--color-phos-500) 45%, transparent);
-    pointer-events: none;
-  }
-  /* ④ 扫描光标 */
-  .aflow-scanbox {
-    position: relative;
-  }
-  .aflow-cursor {
-    position: absolute;
-    top: 8%;
-    bottom: 10%;
-    left: 12%;
-    width: 2px;
-    background: var(--color-amb-400);
-    box-shadow: 0 0 8px color-mix(in srgb, var(--color-amb-400) 70%, transparent);
-    pointer-events: none;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    /* ① 波前扩散 + 麦克风随到达时刻脉冲 */
-    .aflow-wf {
-      transform-box: view-box;
-      transform-origin: 468px 174px;
-      opacity: 0;
-      animation: aflow-wf 3.6s linear infinite;
-      animation-delay: var(--wd);
-    }
-    @keyframes aflow-wf {
-      0% { transform: scale(0.06); opacity: 0.85; }
-      70% { opacity: 0.3; }
-      100% { transform: scale(1.02); opacity: 0; }
-    }
-    .aflow-mic {
-      animation: aflow-mic 3.6s ease-in-out infinite;
-      animation-delay: var(--pd);
-    }
-    @keyframes aflow-mic {
-      0%, 18%, 100% { opacity: 0.55; }
-      9% { opacity: 1; }
-    }
-    /* ② 链路步进点亮 + PDM 流动 + 正弦绘入 */
-    .aflow-step::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      border: 1px solid transparent;
-      opacity: 0;
-      animation: aflow-lit 7.7s linear infinite;
-      animation-delay: calc(var(--i) * 1.1s);
-      pointer-events: none;
-    }
-    @keyframes aflow-lit {
-      0%, 12% { opacity: 1; border-color: var(--color-phos-500); background: color-mix(in srgb, var(--color-phos-500) 7%, transparent); }
-      20%, 100% { opacity: 0; }
-    }
-    .aflow-pdm {
-      stroke-dasharray: 5 4;
-      animation: aflow-flow 1.1s linear infinite;
-    }
-    @keyframes aflow-flow {
-      to { stroke-dashoffset: -9; }
-    }
-    .aflow-sine {
-      stroke-dasharray: 1;
-      animation: aflow-draw 7.7s linear infinite;
-    }
-    @keyframes aflow-draw {
-      0% { stroke-dashoffset: 1; }
-      22% { stroke-dashoffset: 0; }
-      88% { stroke-dashoffset: 0; opacity: 1; }
-      96%, 100% { stroke-dashoffset: 0; opacity: 0.35; }
-    }
-    /* ③ 帧字段扫描 */
-    .aflow-scan {
-      animation: aflow-scan 3.4s linear infinite;
-    }
-    @keyframes aflow-scan {
-      0% { transform: translateX(-8%); opacity: 0; }
-      12% { opacity: 1; }
-      88% { opacity: 1; }
-      100% { transform: translateX(400%); opacity: 0; }
-    }
-    /* ④ CBF 扫描光标 */
-    .aflow-cursor {
-      animation: aflow-cursor 3.6s ease-in-out infinite alternate;
-    }
-    @keyframes aflow-cursor {
-      from { left: 12%; }
-      to { left: 88%; }
-    }
-    /* 段落切换淡入 */
-    [data-aflow-panel]:not([hidden]) {
-      animation: aflow-in 0.45s ease-out;
-    }
-    @keyframes aflow-in {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: none; }
-    }
+  @container (max-width: 330px) {
+    .meter { display: block; }
   }
 </style>
-
-<style is:global>
-  /* 无 JS 回退：脚本里默认 hidden 的段落/热力图在有 JS 时才切换显示 */
-  html:not(.js) #aflow [data-aflow-panel],
-  html:not(.js) #aflow [data-aflow-map] {
-    display: revert !important;
-  }
-</style>
-
-<script>
-  {
-    /* 段落步进器：无 JS 时五段全部顺序展开；有 JS 后切换显示并自动步进 */
-    const root = document.getElementById('aflow');
-    if (root) {
-      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const panels = [...root.querySelectorAll<HTMLElement>('[data-aflow-panel]')];
-      const tabs = [...root.querySelectorAll<HTMLElement>('[data-aflow-tab]')];
-      const ctl = root.querySelector<HTMLElement>('.aflow-ctl');
-      const bar = root.querySelector<HTMLElement>('[data-aflow-bar]');
-      const mapsEls = [...root.querySelectorAll<HTMLElement>('[data-aflow-map]')];
-      const dots = [...root.querySelectorAll<HTMLElement>('[data-aflow-dot]')];
-      const mapCtl = root.querySelectorAll('.aflow-dot').length ? (dots[0].parentElement as HTMLElement) : null;
-      const toggleBtn = root.querySelector<HTMLButtonElement>('[data-aflow-toggle]');
-      const STAGE_MS = 5600;
-      const MAP_MS = 3600;
-      let cur = 0;
-      let mapCur = 0;
-      let playing = !reduced;
-      let stageTimer = 0;
-      let mapTimer = 0;
-
-      const showMap = (i: number) => {
-        mapCur = (i + mapsEls.length) % mapsEls.length;
-        mapsEls.forEach((el, k) => (el.hidden = k !== mapCur));
-        dots.forEach((d, k) => d.setAttribute('aria-current', String(k === mapCur)));
-      };
-      const paintBar = () => {
-        if (!bar) return;
-        bar.style.transition = 'none';
-        bar.style.width = '0';
-        if (playing && !reduced) {
-          void bar.offsetWidth;
-          bar.style.transition = `width ${STAGE_MS}ms linear`;
-          bar.style.width = '100%';
-        }
-      };
-      const show = (i: number) => {
-        cur = (i + panels.length) % panels.length;
-        panels.forEach((el, k) => (el.hidden = k !== cur));
-        tabs.forEach((t, k) => t.setAttribute('aria-selected', String(k === cur)));
-        paintBar();
-        window.clearInterval(mapTimer);
-        if (cur === 4 && playing && !reduced) mapTimer = window.setInterval(() => showMap(mapCur + 1), MAP_MS);
-      };
-      const arm = () => {
-        window.clearInterval(stageTimer);
-        if (playing && !reduced) stageTimer = window.setInterval(() => show(cur + 1), STAGE_MS);
-      };
-
-      // 启用交互形态（无 JS 时五段面板与其余热力图保持全部展开）
-      const tabsWrap = root.querySelector<HTMLElement>('.aflow-tabs');
-      if (tabsWrap) tabsWrap.hidden = false;
-      if (ctl) ctl.hidden = false;
-      if (mapCtl) mapCtl.hidden = false;
-      tabs.forEach((t) =>
-        t.addEventListener('click', () => {
-          show(Number(t.dataset.i));
-          arm();
-        })
-      );
-      dots.forEach((d) =>
-        d.addEventListener('click', () => {
-          showMap(Number(d.dataset.i));
-          window.clearInterval(mapTimer);
-          if (playing && !reduced && cur === 4) mapTimer = window.setInterval(() => showMap(mapCur + 1), MAP_MS);
-        })
-      );
-      root.querySelector('[data-aflow-map-prev]')?.addEventListener('click', () => showMap(mapCur - 1));
-      root.querySelector('[data-aflow-map-next]')?.addEventListener('click', () => showMap(mapCur + 1));
-      toggleBtn?.addEventListener('click', () => {
-        playing = !playing;
-        toggleBtn.setAttribute('aria-pressed', String(playing));
-        toggleBtn.textContent = playing ? '⏸ 暂停' : '▶ 播放';
-        paintBar();
-        arm();
-        window.clearInterval(mapTimer);
-        if (playing && !reduced && cur === 4) mapTimer = window.setInterval(() => showMap(mapCur + 1), MAP_MS);
-      });
-      root.addEventListener('pointerenter', () => window.clearInterval(stageTimer));
-      root.addEventListener('pointerleave', () => arm());
-      root.addEventListener('focusin', () => window.clearInterval(stageTimer));
-      root.addEventListener('focusout', () => arm());
-
-      show(0);
-      arm();
-    }
-  }
-</script>

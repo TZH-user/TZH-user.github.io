@@ -1,102 +1,123 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { SITE } from '../config';
+
+const awards = [
+  ['2026', '全国大学生电子设计竞赛', '广西赛区二等奖'],
+  ['2026', '全国大学生嵌入式芯片与系统设计竞赛', '南部赛区二等奖'],
+  ['2025.05', '桂林电子科技大学电子设计竞赛', '一等奖'],
+  ['2024.12', '桂林电子科技大学“橙色梦想”科技作品竞赛', '一等奖'],
+];
+const skills = [
+  ['原理图与 PCB', 'Altium Designer、KiCad、OrCAD Capture、Allegro', '多层板布局布线、差分走线、Gerber 输出、BOM 与贴装资料核对'],
+  ['板级仿真', 'Ansys SIwave 2026 R1', '直流压降、电流密度、过孔电流、EMI 规则扫描、平面谐振与近场分析'],
+  ['高速接口与时钟', 'SFP+、QSFP+、SerDes', '阻抗匹配、CDCM61002 时钟生成、LMK00304 时钟分配与 TXS0108E 电平转换'],
+  ['电源设计', 'DC-DC 预稳压与低噪声 LDO', 'TPS5430、TPS7A4701、TPS7A3301，空载与带载纹波测试'],
+  ['MCU 与 FPGA', 'STM32F1 / F4 / H7、Intel MAX 10、Cyclone IV', 'Vivado、Quartus、Verilog、C / C++、MATLAB 定点模型与 RTL 比对'],
+  ['测量与自动化', '示波器、频谱仪、矢量网络分析仪', '波形与 S 参数测量、Python、SCPI 与 VISA 仪器控制'],
+];
 ---
 
-<BaseLayout title="关于" description="硬件方向简历摘要、技能矩阵与联系方式。">
-  <section class="mx-auto max-w-5xl px-4 py-12 sm:py-16">
-    <p class="kicker">/about</p>
-    <h1 class="mt-2 text-3xl font-bold sm:text-4xl">关于我</h1>
-    <p class="mt-5 max-w-3xl text-[15px] leading-8 text-fg-300">{SITE.intro}</p>
-
-    <div class="mt-10 grid gap-6 lg:grid-cols-5">
-      <!-- 方向 -->
-      <div class="panel p-6 lg:col-span-3">
-        <h2 class="text-lg font-semibold text-fg-100">我在做什么</h2>
-        <ul class="mt-4 space-y-4 text-sm leading-7 text-fg-300">
-          <li>
-            <strong class="text-fg-100">板卡设计。</strong>
-            从原理图、PCB 布局布线到 Gerber、打样贴片与板级调试：声学相机四层主控板与十二悬臂阵列整板（120 麦，PoE 网口供电，打样贴片一次成功）；低噪声 ±5 V 电源模块（四层板，TPS5430 预稳压 + TPS7A4701/TPS7A3301 低噪声 LDO）；通信信号分析仪的 IQ 混频前端与双 ADC 1.024 MHz 同步采集板。
-          </li>
-          <li>
-            <strong class="text-fg-100">高速载板与时钟（在研）。</strong>
-            基于 ZU07 MPSoC 的多光口载板：2 组 2×4 SFP+ 共 16 口 + 1 路 QSFP+（4 通道）；QSFP+ 恢复时钟经 LMK00304 扇出 4 路差分时钟到 GTH Quad 223–226，驱动 16 口 SFP+ 时钟分发；CDCM61002 提供 25 MHz 本地参考，TXS0108E 跨压域管理总线——Cadence OrCAD 原理图完成，Allegro 布局进行中。
-          </li>
-          <li>
-            <strong class="text-fg-100">板级仿真与调试。</strong>
-            SIwave 2026 R1 做 DC IR Drop、电流密度、过孔电流、EMI 规则扫描、近场与平面谐振分析；用示波器、频谱仪、矢量网络分析仪完成波形与 S 参数测试、板级问题定位。
-          </li>
-          <li>
-            <strong class="text-fg-100">系统与固件协同。</strong>
-            写过 FPGA PDM 采集链（RTL 与 MATLAB 定点金模型逐位一致）与 STM32H743 固件 / DSP 管线；熟悉 Verilog、C、MATLAB，能把板卡问题追到信号与代码。
-          </li>
-        </ul>
+<BaseLayout title="关于我" description={SITE.intro}>
+  <div class="shell page-pad">
+    <header class="profile">
+      <div>
+        <p class="section-label">2028 届本科生</p>
+        <h1 class="page-title">{SITE.name}</h1>
+        <p>桂林电子科技大学 · 信息与通信学院</p>
+        <p>导航工程 · 2024 年 9 月入学</p>
       </div>
-
-      <!-- 联系 + 教育与荣誉 -->
-      <div class="space-y-6 lg:col-span-2">
-        <div class="panel p-6">
-          <h2 class="text-lg font-semibold text-fg-100">联系方式</h2>
-          <ul class="mt-4 space-y-3 text-sm">
-            <li><a class="link" href={SITE.github} target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
-            <li><a class="link" href={SITE.gitee} target="_blank" rel="noopener noreferrer">Gitee ↗</a></li>
-            <li><a class="link" href={SITE.email}>邮箱</a></li>
-          </ul>
-          <p class="mt-5 border-t border-ink-700/60 pt-4 text-xs leading-6 text-fg-500">
-            招聘联系请优先邮件，附岗位与团队介绍；看到消息通常 24 小时内回复。
-          </p>
+      <div class="bio">
+        <h2>求职方向</h2>
+        <p class="role">硬件开发实习 · 服务器单板与高速 PCB</p>
+        <p>我做过声学相机的阵列板和 PoE 主控板、±5 V 电源样机，以及通信信号分析仪的 IQ 前端。目前正在用 Allegro 布局 ZU07 多光口载板。</p>
+        <div class="contacts">
+          <a class="inline-link" href={SITE.email}>{SITE.email.slice(7)} <span aria-hidden="true">↗</span></a>
+          <a class="inline-link" href={SITE.github} target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+          <a class="inline-link" href={SITE.gitee} target="_blank" rel="noopener noreferrer">Gitee <span aria-hidden="true">↗</span></a>
         </div>
-
-        <div class="panel p-6">
-          <h2 class="text-lg font-semibold text-fg-100">教育背景</h2>
-          <ul class="mt-4 space-y-2 text-sm leading-7 text-fg-300">
-            <li>桂林电子科技大学 · 导航工程（信息与通信学院）</li>
-            <li>本科 · 2024.09 入学 · 2028 届</li>
-            <li class="text-fg-500">求职方向：硬件开发 / 高速 PCB · 服务器单板硬件（实习）</li>
-          </ul>
-        </div>
-
-        <div class="panel p-6">
-          <h2 class="text-lg font-semibold text-fg-100">竞赛与荣誉</h2>
-          <ul class="mt-4 space-y-3 text-sm leading-7 text-fg-300">
-            <li>2026 全国大学生电子设计竞赛 · 广西赛区二等奖</li>
-            <li>2026 全国大学生嵌入式芯片与系统设计竞赛 · 南部赛区二等奖</li>
-            <li>桂林电子科技大学电子设计竞赛 · 一等奖（2025.05）</li>
-            <li>桂林电子科技大学"橙色梦想"科技作品竞赛 · 一等奖（2024.12）</li>
-          </ul>
-        </div>
+        <small>招聘联系请优先发邮件，附上岗位和团队介绍。我通常会在 24 小时内回复。</small>
       </div>
-    </div>
+    </header>
 
+    <!-- 先展示可核对的项目经历，再列工具和测量方法。 -->
+    <section>
+      <h2 class="section-title">项目经历</h2>
+      <div class="experience">
+        <a href="/projects/acoustic-cam-fpga/#从-pcb-到-smt">
+          <h3>从四层板设计到 SMT 贴片 <span aria-hidden="true">↗</span></h3>
+          <p>我把 132 只麦克风沿 12 条螺旋臂排布，每臂 11 只。独立完成两块四层板后，核对 BOM、封装与贴装资料，送厂贴片。回板后验证 PoE 双板供电、时钟与采集链路。</p>
+        </a>
+        <a href="/projects/zu07-optical-carrier/#双源参考时钟">
+          <h3>多光口载板与时钟分配 <span aria-hidden="true">↗</span></h3>
+          <p>为 16 口 SFP+ 和 1 口四通道 QSFP+ 分配高速收发通道，设计本地参考和恢复时钟的选择、扇出电路。已完成 OrCAD 原理图，正在进行 PCB 布局。</p>
+        </a>
+        <a href="/projects/low-noise-power/#样机与实测">
+          <h3>电源仿真与实测 <span aria-hidden="true">↗</span></h3>
+          <p>用 SIwave 检查低噪声电源板的直流压降与电流密度，用示波器分别记录正负两路输出在空载和带载时的纹波。</p>
+        </a>
+        <a href="/projects/acoustic-cam-fpga/#采集与验证记录">
+          <h3>采集链路与固件 <span aria-hidden="true">↗</span></h3>
+          <p>用 Verilog 实现 FPGA 的 PDM 采集链路，将 RTL 输出与 MATLAB 定点模型逐位比对。也写过 STM32H743 固件和数字信号处理程序。</p>
+        </a>
+      </div>
+    </section>
+    <section>
+      <h2 class="section-title">竞赛与荣誉</h2>
+      <ul>
+        {awards.map(([year, title, prize]) => (
+          <li><span>{year}</span><p>{title}</p><strong>{prize}</strong></li>
+        ))}
+      </ul>
+    </section>
     <!-- 完整技能矩阵 -->
-    <div class="mt-10">
-      <h2 class="text-xl font-bold">技能矩阵</h2>
-      <div class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        <div class="stat-cell">
-          <h3 class="font-mono text-sm text-phos-400">板卡设计</h3>
-          <p class="mt-2 text-sm text-fg-300">Altium Designer · KiCad · Cadence OrCAD Capture · Allegro · 多层 PCB / 差分走线 / Gerber</p>
-        </div>
-        <div class="stat-cell">
-          <h3 class="font-mono text-sm text-phos-400">板级仿真</h3>
-          <p class="mt-2 text-sm text-fg-300">SIwave 2026 R1 · DC IR Drop · 电流密度 / 过孔电流 · EMI Scanner · 平面谐振 / 近场</p>
-        </div>
-        <div class="stat-cell">
-          <h3 class="font-mono text-sm text-phos-400">高速接口与时钟</h3>
-          <p class="mt-2 text-sm text-fg-300">SFP+ / QSFP+ · SerDes · 50Ω 阻抗匹配 · CDCM61002 · LMK00304 · TXS0108E</p>
-        </div>
-        <div class="stat-cell">
-          <h3 class="font-mono text-sm text-phos-400">电源</h3>
-          <p class="mt-2 text-sm text-fg-300">TPS5430 · TPS7A4701 · TPS7A3301 · 低噪声 LDO · DC-DC 预稳压</p>
-        </div>
-        <div class="stat-cell">
-          <h3 class="font-mono text-sm text-phos-400">MCU / FPGA</h3>
-          <p class="mt-2 text-sm text-fg-300">STM32F1/F4/H7 · Intel MAX 10 · Cyclone IV · Vivado / Quartus · Verilog</p>
-        </div>
-        <div class="stat-cell">
-          <h3 class="font-mono text-sm text-phos-400">仪器与语言</h3>
-          <p class="mt-2 text-sm text-fg-300">示波器 · 频谱仪 · 矢量网络分析仪 · SCPI / VISA · C / C++ · Python · MATLAB</p>
-        </div>
-      </div>
-    </div>
-  </section>
+    <section class="skills">
+      <h2 class="section-title">工具与方法</h2>
+      <dl>
+        {skills.map(([topic, tool, note]) => (
+          <div><dt>{topic}</dt><dd>{tool}<br />{note}</dd></div>
+        ))}
+      </dl>
+    </section>
+  </div>
 </BaseLayout>
+
+<style>
+  .profile,section { display: grid; grid-template-columns: 1fr 2.05fr; gap: 3.3rem; }
+  .profile { padding: .7rem 0 3.7rem; }
+  .profile p:not(.section-label),.experience p,dd { color: #bcc9c1; line-height: 1.95; }
+  .profile .bio .role { font-size: clamp(1.15rem,2vw,1.45rem); font-weight: 600; margin: .55rem 0 .85rem; color: var(--white); line-height: 1.6; }
+  .bio h2,.experience span,li strong { color: var(--accent); font-weight: 500; }
+  .bio h2 { font-size: .9rem; }
+  .contacts { display: flex; flex-wrap: wrap; gap: 0 1.55rem; margin: 1rem 0 .35rem; }
+  small,li span { color: var(--muted); font-size: .86rem; line-height: 1.85; }
+  section { border-top: 1px solid var(--rule); padding-top: 3.2rem; }
+  section+section { margin-top: 3.5rem; }
+  .experience { display: grid; gap: 1.8rem; }
+  h3 { font-size: 1.16rem; font-weight: 630; margin-bottom: .55rem; }
+  h3 span { margin-left: .65rem; }
+  .experience a:hover h3 { color: var(--accent); }
+  li,dl div { display: grid; align-items: baseline; gap: 1.25rem; grid-template-columns: 4.5rem 1fr auto; padding-block: 1.35rem; }
+  li p { color: #dce6df; }
+  li+li,dl div+div { border-top: 1px solid var(--rule); }
+  li:first-child,dl div:first-child { padding-top: 0; }
+  li:last-child,dl div:last-child { padding-bottom: 0; }
+  dl div { grid-template-columns: 8rem 1fr; }
+  dt { font-weight: 600; }
+  dd { font-size: .94rem; }
+  @media(max-width: 950px) {
+    .profile,section { grid-template-columns: 1fr; gap: 1.65rem; }
+    .profile { padding: 0 0 2.2rem; }
+    section { padding-top: 2.2rem; }
+    section+section { margin-top: 2.2rem; }
+  }
+  @media(max-width: 640px) {
+    li,dl div { gap: .45rem .75rem; font-size: .94rem; padding-block: 1.05rem; }
+    li { grid-template-columns: 1fr auto; }
+    li p { grid-column: 1 / -1; grid-row: 2; }
+    dl div { grid-template-columns: 1fr; }
+    .experience p,.bio p,.profile p:not(.section-label) { font-size: .94rem; }
+    .contacts { column-gap: 1rem; }
+    .experience h3 { font-size: 1.06rem; }
+  }
+</style>

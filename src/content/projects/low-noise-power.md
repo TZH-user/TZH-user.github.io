@@ -1,80 +1,78 @@
 ---
-title: 低压低噪声 ±5 V 电源模块
+title: 低噪声双极性电源
 group: hardware
 tier: featured
 weight: 15
-period: 2026 · 基础工程设计
-tags: [电源, 四层板, TPS5430, TPS7A4701, TPS7A3301, SIwave, DC IR Drop, 电源完整性]
-cover: /assets/diagrams/low-noise-power.svg
-coverAlt: 架构图：TPS5430 前级 DC-DC 预稳压与 TPS7A4701/TPS7A3301 后级 LDO 级联输出 ±5 V
-summary: 面向射频前端的低噪声 ±5 V 电源模块——TPS5430 正压 Buck / 负压反相 Buck-Boost 预稳压 + TPS7A4701/TPS7A3301 低噪声 LDO 后级。四层板设计，SIwave 2026 R1 完成 DC IR Drop、EMI 扫描、近场与平面谐振仿真；实物已打样上电，±5 V 输出正常。
+period: 2026.07 · 样机实测
+tags: [四层 PCB, SIwave, DC-DC / LDO, 电源完整性]
+cover: /assets/covers/power-detail.webp
+coverAlt: ±5 V 电源样机正面，中央为正负两路电源器件
+summary: 独立完成 ±5 V 电源的器件选型、四层 PCB、SIwave 仿真和样机调试，记录了空载与带载纹波。
 metrics:
-  - { label: 输出电压, value: ±5 V }
-  - { label: 目标电流, value: 0.75 A / 路 }
-  - { label: 板卡, value: 四层板 }
-  - { label: 板级仿真, value: SIwave 2026 R1 }
-repoNote: 库存档的课程设计工程；本页仅展示截图与测试结果，不公开工程源文件与完整 BOM。
+  - { label: 设计输出, value: ±5 V }
+  - { label: 每路目标电流, value: 0.75 A }
+  - { label: 空载纹波峰峰值, value: 2.50 / 2.81 mV }
+  - { label: 带载初测峰峰值, value: 5.31 / 3.43 mV }
 ---
 
-## 背景与我的角色
+## 样机与实测
 
-基础工程设计个人项目：面向射频前端的低噪声双极性电源模块。从方案比较、器件选型、反馈网络计算、四层 PCB 布局布线，到 SIwave 板级仿真与实物打样测试，独立完成整块板卡的设计闭环。
+这块四层板为射频前端提供正、负两路电源。我负责从电源拓扑和反馈网络计算，到 PCB 布局布线、板级仿真、焊接和样机测试的全过程。
 
-## 系统方案
+使用 RIGOL DS4014E 示波器读取正、负输出轨纹波。下表按原始照片统计栏整理，点击图片可查看仪器读数。
 
-采用"前级 DC-DC 预稳压 + 后级低噪声 LDO"级联结构：前级承担主要压差与效率，后级负责纹波抑制与精密稳压。
+| 测量条件 | 峰峰值 | 有效值 |
+| --- | --- | --- |
+| 空载，正轨 | 2.50 mV | 1.22 mV |
+| 空载，负轨 | 2.81 mV | 1.97 mV |
+| 带载，正轨 | 5.31 mV | 1.48 mV |
+| 带载，负轨 | 3.43 mV | 1.34 mV |
 
-- **正压支路**：TPS5430 Buck 预稳压 → TPS7A4701 低噪声 LDO → +5 V
-- **负压支路**：TPS5430 反相 Buck-Boost 预稳压 → TPS7A3301 负压低噪声 LDO → −5 V
-- 设计目标：每路 **0.75 A**；有效输入范围由正压最低输入、负压支路器件应力、输入电容耐压与 LDO 压差共同约束（不直接拿芯片 5.5–36 V 标称范围当模块指标）
-- 反馈网络核算：10 kΩ / 3.24 kΩ 分压对应约 4.99 V 而非原设想的 5.3 V——这一偏差在设计文档里显式修正，中间电压与压差余量按实际阻值重新核算
+> **测试范围**　原始记录缺少带载电流、探头接地方式和带宽限制。每路 0.75 A 是设计目标。满载稳压、温升及指定带宽内的输出噪声仍待测试。
 
-![嘉立创 EDA 原理图（正负压支路、反馈网络与器件选型）](/assets/shots/lvpower-sch.webp)
+<div class="evidence-grid waves">
+  <figure><img src="/assets/shots/ripple-idle-pos.webp" loading="lazy" alt="空载正轨纹波，峰峰值约 2.50 mV" /><figcaption>空载 · 正轨 2.50 mVpp</figcaption></figure>
+  <figure><img src="/assets/shots/ripple-idle-neg.webp" loading="lazy" alt="空载负轨纹波，峰峰值约 2.81 mV" /><figcaption>空载 · 负轨 2.81 mVpp</figcaption></figure>
+  <figure><img src="/assets/shots/ripple-load-pos.webp" loading="lazy" alt="带载正轨纹波，峰峰值约 5.31 mV" /><figcaption>带载 · 正轨 5.31 mVpp</figcaption></figure>
+  <figure><img src="/assets/shots/ripple-load-neg.webp" loading="lazy" alt="带载负轨纹波，峰峰值约 3.43 mV" /><figcaption>带载 · 负轨 3.43 mVpp</figcaption></figure>
+</div>
 
-## 四层板与 SIwave 板级仿真
+## 电路与压差复核
 
-PCB 采用四层叠层（顶层 / 两个内层 / 底层；外层铜厚约 0.035 mm、内层约 0.015 mm）。使用 **SIwave 2026 R1** 完成 DC IR Drop 分析（电压分布 / 电流密度 / 过孔电流 / 功耗）、EMI Scanner 规则扫描、近场仿真与平面谐振分析。
+两路 TPS5430 分别构成正压 Buck 与负压反相 Buck-Boost，后级选用 TPS7A4701 和 TPS7A3301。前级预稳压可以降低 LDO 的功耗，同时还要给后级留出稳压所需的压差。
 
-![PCB 顶层布局（嘉立创 EDA 导出）](/assets/shots/lvpower-board-top.webp)
-![PCB 底层布局（嘉立创 EDA 导出）](/assets/shots/lvpower-board-bottom.webp)
+![电源结构图，正负压支路分别预稳压后接入低噪声 LDO](/assets/diagrams/low-noise-power.svg)
 
-### 电压分布（DC IR Drop）
+**复核中发现的偏差**　按图纸上正压反馈电阻 10 kΩ 与 3.24 kΩ 计算，前级理论电压约为 4.99 V，低于最初设想的 5.3 V。需要核对实焊阻值，并在不同负载下同时测量前级和后级电压，才能判断 +5 V 支路的压差是否足够。
 
-![SIwave 顶层电压分布](/assets/shots/lvpower-si-voltage.webp)
+![正负压支路原理图及反馈网络](/assets/shots/lvpower-sch.webp)
 
-### 电流密度
+## 四层板与仿真
 
-![SIwave 顶层电流密度分布](/assets/shots/lvpower-si-current.webp)
+<div class="evidence-grid">
+  <figure><img src="/assets/shots/lvpower-board-top.webp" alt="电源板顶层布局与布线" loading="lazy" /><figcaption>顶层 · 检查功率器件和输入输出电容的相对位置</figcaption></figure>
+  <figure><img src="/assets/shots/lvpower-board-bottom.webp" alt="电源板底层走线与铺铜" loading="lazy" /><figcaption>底层 · 检查铺铜连续性和跨层回流路径</figcaption></figure>
+</div>
 
-### 过孔电流
+我在 Ansys SIwave 中设置多个 0.25 A 电流源，观察直流压降、电流密度和过孔电流的分布。这些结果用于寻找布局风险，满载能力还需要单独验证。
 
-![SIwave 过孔电流分布](/assets/shots/lvpower-si-via.webp)
+### 电压分布
 
-**仿真结论与边界（如实记录）**
+![SIwave 顶层电压分布与色标](/assets/shots/lvpower-si-voltage.webp)
 
-- 仿真云图用于定位高 di/dt 环路、铜箔窄颈、过孔集中区与参考平面不连续位置，是布局优化依据，不替代节点压降与温升实测；
-- DC IR Drop 的激励设置为多个 0.25 A 电流源，用于观察趋势，不等同于 0.75 A 满载实测；
-- 平面谐振首阶模态约 **0.665 GHz**（Q ≈ 47.9），高于 TPS5430 开关基波，提示电源平面与去耦布局需保持低阻抗；
-- EMI Scanner 未发现"关键信号跨分割 / I/O 滤波距离"违规，但提示去耦电容密度与距离、电源过孔密度、参考平面重叠等风险项，已列为后续优化点。
+同一电源网络上，铜箔和过孔的电阻会引入压降。复核时应比较**同一条电源轨**的供电端与负载端。下一版计划在两端留出测试点，方便用实测压降校核模型。
 
-## 实物与初步测试
+### 电流密度与过孔
 
-PCB 打样与焊接完成；万用表确认正负输出正常。纹波用示波器初测（按截图统计栏读数整理）：
+<div class="evidence-grid">
+  <figure><img src="/assets/shots/lvpower-si-current.webp" alt="SIwave 电流密度分布与色标" loading="lazy" /><figcaption>电流密度 · 沿功率路径检查铜箔窄颈</figcaption></figure>
+  <figure><img src="/assets/shots/lvpower-si-via.webp" alt="SIwave 过孔电流分布与色标" loading="lazy" /><figcaption>过孔电流 · 对照跨层位置检查电流分担</figcaption></figure>
+</div>
 
-| 条件 | 峰峰值 | 有效值 |
-|---|---|---|
-| 空载 +5 V | 约 2.50 mV | 约 1.22 mV |
-| 空载 −5 V | 约 2.81 mV | 约 1.97 mV |
-| 带载 +5 V | 约 5.31 mV | 约 1.48 mV |
-| 带载 −5 V | 约 3.43 mV | 约 1.34 mV |
+EMI Scanner 提示部分去耦电容离负载偏远、电源过孔密度不足。改版时优先缩短去耦回路，在电流集中的跨层位置增加并联过孔，再用相同激励比较局部电流密度和铜损。
 
-![电源模块实物正面](/assets/shots/lvpower-proto-front.webp)
-![电源模块实物背面](/assets/shots/lvpower-proto-back.webp)
+## 下一轮验证
 
-> 边界声明：纹波截图未完整记录负载电流、探头接法与带宽限制，0.75 A 满载、温升与 µV RMS 输出噪声测试尚未完成；以上纹波只作样机初步证据，不作为"低噪声指标已达标"的结论。
-
-## 成果
-
-- 原理图、四层 PCB、网表与 SIwave 仿真（DC IR Drop / EMI / 近场 / 平面谐振）全链完成
-- 实物已打样并焊缝，±5 V 输出正常，空载/带载纹波处于毫伏量级（初步）
-- 设计取舍与边界全部成文：反馈网络核算、器件应力、仿真条件与未完成测试项可追溯
+- **压差与温升**　分档增加负载，记录输入电压、两路中间电压、输出电压与器件温升。
+- **纹波与噪声**　固定探头接法和测量带宽，记录实际负载电流，再单独测量限定频带内的 RMS 噪声。
+- **负压器件应力**　按输入电压与反相输出幅值之和检查开关管和输入器件裕量，确定整板允许的输入范围。

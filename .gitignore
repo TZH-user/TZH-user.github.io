@@ -20,3 +20,10 @@ pnpm-debug.log*
 
 # macOS-specific files
 .DS_Store
+
+# 版本库保留已处理的展示素材，排除本地索引和预览产物。
+.codegraph/
+.review/
+dist.zip
+screenshots/
+reports/

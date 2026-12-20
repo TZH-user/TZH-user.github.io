@@ -4,60 +4,50 @@ import ProjectCard from '../../components/ProjectCard.astro';
 import { getCollection } from 'astro:content';
 import { GROUPS, type GroupKey } from '../../lib/groups';
 
-const projects = await getCollection('projects');
-const sorted = projects.sort((a, b) => a.data.weight - b.data.weight);
-
-const mainGroups = (['hardware', 'test'] as GroupKey[]).map((key) => ({
-  key,
-  ...GROUPS[key],
-  items: sorted.filter((p) => p.data.group === key),
-}));
-const otherItems = sorted.filter((p) => p.data.group === 'other');
+const projects = (await getCollection('projects')).sort((a, b) => a.data.weight - b.data.weight);
+const groups = (['hardware', 'test', 'other'] as GroupKey[]).map((key) => ({
+  key, label: key === 'other' ? '软件与 AI' : GROUPS[key].label,
+  items: projects.filter(p => p.data.group === key),
+})).filter(g => g.items.length);
 ---
 
-<BaseLayout
-  title="项目总览"
-  description="硬件项目：多光口高速载板、声学相机硬件系统、低噪声电源、信号分析仪、无线收发装置；另有测试与仪器工具。"
->
-  <section class="mx-auto max-w-5xl px-4 py-12 sm:py-16">
-    <p class="kicker">/projects</p>
-    <h1 class="mt-2 text-3xl font-bold sm:text-4xl">项目总览</h1>
-    <p class="mt-4 max-w-2xl text-[15px] leading-8 text-fg-300">
-      按「硬件项目 / 测试与仪器」分组。★ 为精选项目（详情页含框图、实测数据与演示）。
-    </p>
-
-    {
-      mainGroups.map((g) => (
-        <section class="mt-12" aria-labelledby={`g-${g.key}`}>
-          <div class="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 id={`g-${g.key}`} class="text-xl font-bold sm:text-2xl">
-              <span class="font-mono text-phos-400">§</span> {g.label}
-            </h2>
-            <p class="text-sm text-fg-500">{g.desc}</p>
-          </div>
-          <div class="mt-6 grid gap-5 sm:grid-cols-2">
-            {g.items.map((p) => (
-              <ProjectCard project={p} eager={false} />
-            ))}
-          </div>
-          {g.items.length === 0 && <p class="mt-6 text-sm text-fg-500">整理中。</p>}
-        </section>
-      ))
-    }
-
-    {
-      otherItems.length > 0 && (
-        <details class="mt-14 rounded-xl border border-ink-700/70 bg-ink-900/40 px-4 py-3">
-          <summary class="cursor-pointer text-sm text-fg-500 hover:text-fg-300">
-            其他项目 · 软件 / AI 方向（{otherItems.length} 个，非硬件求职主线）
-          </summary>
-          <div class="mt-5 grid gap-5 sm:grid-cols-2">
-            {otherItems.map((p) => (
-              <ProjectCard project={p} eager={false} />
-            ))}
-          </div>
-        </details>
-      )
-    }
-  </section>
+<BaseLayout title="项目总览" description="声学相机、多光口高速载板、电源与信号分析项目的设计过程、样机实测和工程记录。">
+  <div class="shell page-pad">
+    <h1 class="page-title">项目总览</h1>
+    <nav aria-label="项目分类">
+      {groups.map(g => <a href={'#' + g.key}>{g.label} <span>{g.items.length}</span></a>)}
+    </nav>
+    {groups.map(g => (
+      <section id={g.key} aria-labelledby={'g-' + g.key}>
+        <div class="section-head">
+          <h2 id={'g-' + g.key} class="section-title">{g.label}</h2>
+        </div>
+        <div class="project-grid">
+          {g.items.map((p, i) => <ProjectCard project={p} eager={g.key === 'hardware' && i < 3} />)}
+        </div>
+      </section>
+    ))}
+  </div>
 </BaseLayout>
+
+<style>
+  h1 { margin-top: 0; }
+  nav { display: flex; align-items: center; flex-wrap: wrap; gap: .15rem clamp(.9rem, 3vw, 2.1rem); }
+  nav a { display: inline-flex; align-items: center; gap: .48rem; color: #c4d2c9; font-size: .94rem; min-height: 44px; }
+  nav span { font-size: .77rem; color: var(--accent); }
+  nav a:hover { color: var(--accent); }
+  section { scroll-margin-top: 4.8rem; margin-top: 4.75rem; padding-top: 2.35rem; border-top: 1px solid var(--rule); }
+  section:first-of-type { margin-top: 2.25rem; }
+  #test .project-grid { grid-template-columns: 1fr; }
+  @media(min-width: 740px) {
+    #test :global(article a) { display: grid; grid-template-columns: 32% 1fr; align-content: center; gap: 0 2rem; }
+    #test :global(.cover) { grid-row: 1 / 6; align-self: center; }
+    #test :global(.meta) { padding-top: 0; }
+  }
+  @media(max-width: 630px) {
+    nav { gap: 0 1rem; }
+    nav a { font-size: .81rem; gap: .3rem; }
+    section { margin-top: 2.6rem; padding-top: 1.7rem; }
+    section:first-of-type { margin-top: 1.25rem; }
+  }
+</style>

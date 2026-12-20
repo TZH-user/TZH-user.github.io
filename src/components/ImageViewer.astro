@@ -1,0 +1,126 @@
+---
+/** 正文、封面和演示存档图可查看大图，交互绘图区保留自己的触控逻辑。 */
+---
+<dialog id="photo-viewer" aria-label="项目图片查看器">
+  <div class="photo-bar">
+    <span data-count-label aria-live="polite"></span>
+    <button type="button" data-zoom aria-pressed="false">放大</button>
+    <button type="button" data-close autofocus>关闭 ×</button>
+  </div>
+  <div class="photo-stage"></div>
+  <div class="photo-controls">
+    <button type="button" data-prev aria-label="上一张">←</button>
+    <p aria-live="polite"></p>
+    <button type="button" data-next aria-label="下一张">→</button>
+  </div>
+</dialog>
+
+<script>
+  const viewer = document.querySelector<HTMLDialogElement>('#photo-viewer')!;
+  const stage = viewer.querySelector<HTMLElement>('.photo-stage')!;
+  const large = new Image();
+  large.alt = '';
+  // 第一次查看时再挂载，未打开的页面不加载额外图片。
+  const label = viewer.querySelector<HTMLElement>('[data-count-label]')!;
+  const caption = viewer.querySelector('p')!;
+  const zoom = viewer.querySelector<HTMLButtonElement>('[data-zoom]')!;
+  const previous = viewer.querySelector<HTMLButtonElement>('[data-prev]')!;
+  const next = viewer.querySelector<HTMLButtonElement>('[data-next]')!;
+  const pictures = Array.from(document.querySelectorAll<HTMLImageElement>(
+    '.story-cover img, .prose-md img, #aflow .record-grid img'
+  )).filter(img => !img.closest('a,button'));
+  let index = 0;
+  let startX = 0;
+  let startY = 0;
+  let swipe = false;
+  let returnTo: HTMLImageElement | undefined;
+
+  function setZoom(active: boolean) {
+    stage.classList.toggle('magnified', active);
+    zoom.setAttribute('aria-pressed', String(active));
+    zoom.textContent = active ? '适应屏幕' : '放大';
+    stage.scrollLeft = (stage.scrollWidth - stage.clientWidth) / 2;
+    stage.scrollTop = (stage.scrollHeight - stage.clientHeight) / 2;
+  }
+
+  function show(at: number) {
+    index = (at + pictures.length) % pictures.length;
+    const src = pictures[index];
+    large.src = src.currentSrc || src.src;
+    large.alt = src.alt;
+    // 软件全窗口图里的引脚标注较小，放大时至少保留原始图像宽度。
+    // 通过目录跳转或画廊翻页时，原图可能还在懒加载，先使用文件标注的宽度。
+    const nativeWidth = src.naturalWidth || Number(src.getAttribute('width')) || 0;
+    stage.style.setProperty('--detail-width', src.hasAttribute('data-native-zoom') ? nativeWidth + 'px' : '0px');
+    if (!large.isConnected) stage.append(large);
+    caption.textContent = src.closest('figure')?.querySelector('figcaption')?.textContent || src.alt;
+    label.textContent = (index + 1) + ' / ' + pictures.length;
+    setZoom(false);
+  }
+
+  if (typeof viewer.showModal === 'function') {
+    pictures.forEach((img, i) => {
+      img.classList.add('zoomable');
+      img.tabIndex = 0;
+      img.setAttribute('role', 'button');
+      img.setAttribute('aria-label', '放大查看 ' + img.alt);
+      img.setAttribute('aria-haspopup', 'dialog');
+      img.addEventListener('click', () => {
+        returnTo = img;
+        show(i);
+        viewer.showModal();
+        document.documentElement.classList.add('viewing-photo');
+      });
+      img.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); img.click(); }
+      });
+    });
+  }
+  previous.disabled = next.disabled = pictures.length < 2;
+  previous.onclick = () => show(index - 1);
+  next.onclick = () => show(index + 1);
+  viewer.querySelector<HTMLButtonElement>('[data-close]')!.onclick = () => viewer.close();
+  viewer.onclose = () => {
+    document.documentElement.classList.remove('viewing-photo');
+    returnTo?.focus({ preventScroll: true });
+  };
+  zoom.onclick = () => setZoom(!stage.classList.contains('magnified'));
+  large.onclick = () => zoom.click();
+  viewer.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      show(index + (e.key === 'ArrowLeft' ? -1 : 1));
+    }
+  });
+  stage.addEventListener('touchstart', e => {
+    swipe = e.touches.length === 1 && !stage.classList.contains('magnified');
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+  }, {passive: true});
+  stage.addEventListener('touchend', e => {
+    if (!swipe || e.touches.length) return;
+    swipe = false;
+    const dx = e.changedTouches[0].clientX - startX;
+    const dy = e.changedTouches[0].clientY - startY;
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) show(index + (dx < 0 ? 1 : -1));
+  }, {passive: true});
+</script>
+
+<style>
+  :global(html.viewing-photo) { overflow:hidden; }
+  :global(img.zoomable) { cursor:zoom-in; }
+  :global(img.zoomable:focus-visible) { outline:2px solid #73e7af; outline-offset:3px; }
+  dialog { margin:0; max-width:none; max-height:none; width:100%; height:100%; background:#06090efc; color:#eef5f4; padding:max(.65rem,env(safe-area-inset-top)) .65rem max(.65rem,env(safe-area-inset-bottom)); }
+  dialog[open] { display:grid; grid-template-rows:auto minmax(0,1fr) auto; gap:.7rem; }
+  dialog::backdrop { background:#06090e; }
+  .photo-bar, .photo-controls { display:flex; gap:.5rem; align-items:center; }
+  .photo-bar span { margin-right:auto; padding-left:.5rem; color:#9adabe; font:14px var(--font-mono); }
+  .photo-controls { justify-content:center; }
+  .photo-controls p { font-size:.85rem; text-align:center; width:min(68%,55rem); max-height:6em; overflow:auto; }
+  button { border:1px solid #354749; background:#141f25; cursor:pointer; border-radius:.5rem; min-width:46px; min-height:44px; padding:0 .85rem; font-size:.93rem; }
+  button:hover { border-color:#73e7af; }
+  button:disabled { visibility:hidden; }
+  .photo-stage { overflow:auto; overscroll-behavior:contain; }
+  .photo-stage :global(img) { width:100%; height:100%; object-fit:contain; cursor:zoom-in; }
+  .photo-stage.magnified :global(img) { width:max(190%, min(1450px, 340vw), var(--detail-width, 0px)); max-width:none; height:auto; min-height:100%; cursor:zoom-out; }
+</style>
