@@ -15,70 +15,40 @@ const skills = [
   { area: '高速接口与时钟', items: ['SFP+ / QSFP+', 'SerDes', '50Ω 阻抗匹配', 'CDCM61002', 'LMK00304', 'TXS0108E'] },
   { area: '板级调试与仪器', items: ['示波器', '频谱仪', '矢量网络分析仪', 'S 参数', 'SCPI / VISA', '上电与波形调试'] },
   { area: 'MCU / FPGA', items: ['STM32H743', 'Verilog', 'MAX 10 / Cyclone IV', 'Vivado / Quartus', 'CIC / FIR'] },
-  { area: '编程与工具', items: ['C / C++', 'Python', 'MATLAB', 'Git', 'LaTeX'] },
+  { area: 'PCB 打样与 SMT', items: ['DRC / DFM', 'BOM 核对', '贴装资料', '送厂贴片', '回板验收'] },
 ];
 ---
 
-<BaseLayout heroImage="/assets/diagrams/zu07-carrier.svg">
-  <!-- Hero -->
-  <section class="scope-grid border-b border-ink-700/80">
-    <div class="mx-auto max-w-5xl px-4 py-14 sm:py-20">
-      <p class="kicker anim-rise" style="--rise-i:0">$ whoami</p>
-      <h1 class="mt-3 text-3xl font-bold text-balance sm:text-5xl anim-rise" style="--rise-i:1">
-        {SITE.name}
-        <span class="mt-2 block bg-gradient-to-r from-phos-300 via-phos-400 to-sig-400 bg-clip-text text-xl text-transparent sm:text-2xl">
-          {SITE.tagline}
-        </span>
-      </h1>
-      <p class="mt-5 max-w-2xl text-[15px] leading-8 text-fg-300 anim-rise" style="--rise-i:2">{SITE.intro}</p>
-
-      <div class="mt-7 flex flex-wrap gap-3 anim-rise" style="--rise-i:3">
-        <a
-          href="/projects/"
-          class="inline-flex h-12 items-center rounded-lg bg-phos-500 px-6 font-semibold text-ink-950 transition-colors hover:bg-phos-400"
-        >
-          浏览项目 →
-        </a>
-        <a
-          href="/about/"
-          class="inline-flex h-12 items-center rounded-lg border border-ink-600 px-6 text-fg-100 transition-colors hover:border-phos-600/60"
-        >
-          关于我
-        </a>
+<BaseLayout heroImage="/assets/covers/acoustic-pair.webp" description={SITE.intro}>
+  <section class="board-hero">
+    <div class="board-inner">
+      <div class="hero-copy">
+        <p class="eyebrow">桂林电子科技大学　/　导航工程　/　2028 届</p>
+        <h1>{SITE.name}<span>硬件开发实习 · 服务器单板方向</span></h1>
+        <p class="hero-description">我独立设计了声学相机的 132 麦阵列板和 PoE 主控板，两块均为四层 PCB。核对 BOM 和贴装资料后送厂进行 SMT 贴片，回板后完成供电、时钟和采集链路调试。</p>
+        <div class="hero-actions">
+          <a class="primary-action" href="/projects/acoustic-cam-fpga/">看板卡实物与调试记录 <span aria-hidden="true">↗</span></a>
+          <a href={SITE.email}>邮件联系 <span aria-hidden="true">→</span></a>
+        </div>
       </div>
-
-      <dl class="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4 anim-rise" style="--rise-i:4">
-        <div class="stat-cell">
-          <dd class="font-mono text-2xl text-phos-400" data-count="3">3</dd>
-          <dt class="mt-1 text-xs text-fg-500">完成打样的四层板</dt>
-        </div>
-        <div class="stat-cell">
-          <dd class="font-mono text-2xl text-phos-400" data-count="5">5</dd>
-          <dt class="mt-1 text-xs text-fg-500">硬件项目</dt>
-        </div>
-        <div class="stat-cell">
-          <dd class="font-mono text-2xl text-phos-400" data-count="16">16</dd>
-          <dt class="mt-1 text-xs text-fg-500">口 SFP+ 时钟分发（在研）</dt>
-        </div>
-        <div class="stat-cell">
-          <dd class="font-mono text-2xl text-phos-400">±5 V</dd>
-          <dt class="mt-1 text-xs text-fg-500">低噪声电源样机</dt>
-        </div>
-      </dl>
+      <a class="board-photo" href="/projects/acoustic-cam-fpga/" aria-label="查看 132 麦声学相机的设计和实物">
+        <img src="/assets/covers/acoustic-pair.webp" width="1280" height="928" alt="声学相机的 132 麦阵列板与 PoE 主控板实物组合图" fetchpriority="high" />
+        <span><b>01</b> 132 麦阵列板 <i></i> <b>02</b> PoE 主控板</span>
+      </a>
     </div>
   </section>
 
   <!-- 精选项目 -->
-  <section class="mx-auto max-w-5xl px-4 py-14" data-reveal>
+  <section class="featured-section" id="work">
     <div class="flex items-end justify-between">
       <div>
-        <p class="kicker">featured projects</p>
-        <h2 class="mt-2 text-2xl font-bold sm:text-3xl">精选项目</h2>
+        <p class="eyebrow">Selected hardware</p>
+        <h2 class="mt-2 text-2xl font-bold sm:text-3xl">硬件项目</h2>
       </div>
-      <a href="/projects/" class="shrink-0 text-sm text-sig-400 hover:text-sig-500">全部项目 →</a>
+      <a href="/projects/" class="shrink-0 text-sm text-phos-400 hover:text-phos-300">全部项目 →</a>
     </div>
-    <div class="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-      {featured.map((p, i) => <ProjectCard project={p} eager={i === 0} />)}
+    <div class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {featured.map((p) => <ProjectCard project={p} eager />)}
     </div>
   </section>
 
@@ -86,7 +56,7 @@ const skills = [
   <section class="border-y border-ink-700/80 bg-ink-900/40" data-reveal>
     <div class="mx-auto max-w-5xl px-4 py-14">
       <p class="kicker">skill matrix</p>
-      <h2 class="mt-2 text-2xl font-bold sm:text-3xl">技能矩阵</h2>
+      <h2 class="mt-2 text-2xl font-bold sm:text-3xl">设计与调试工具</h2>
       <div class="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {
           skills.map((s) => (
@@ -130,36 +100,37 @@ const skills = [
   </section>
 </BaseLayout>
 
-<script>
-  // 统计数字 count-up：真实数据入场滚动；系统开启"减少动态效果"时保持静态
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const nums = document.querySelectorAll<HTMLElement>('[data-count]');
-  const render = (el: HTMLElement, v: number) => {
-    el.textContent = String(v) + (el.dataset.suffix ?? '');
-  };
-  if (reduce || !('IntersectionObserver' in window)) {
-    nums.forEach((el) => render(el, Number(el.dataset.count)));
-  } else {
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          io.unobserve(entry.target);
-          const el = entry.target as HTMLElement;
-          const target = Number(el.dataset.count);
-          const t0 = performance.now();
-          const dur = 700;
-          const tick = (t: number) => {
-            const p = Math.min(1, (t - t0) / dur);
-            const eased = 1 - Math.pow(1 - p, 3);
-            render(el, Math.round(target * eased));
-            if (p < 1) requestAnimationFrame(tick);
-          };
-          requestAnimationFrame(tick);
-        }
-      },
-      { threshold: 0.6 },
-    );
-    nums.forEach((el) => io.observe(el));
+<style>
+  .board-hero { position:relative; isolation:isolate; overflow:hidden; border-bottom:1px solid #21332f; background: radial-gradient(ellipse 42% 87% at 70% 50%,#0e362e88,transparent 93%),#080e12; }
+  .board-hero::before { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(#71daa811 1px,transparent 1px),linear-gradient(90deg,#71daa811 1px,transparent 1px); background-size:32px 32px; mask-image:linear-gradient(100deg,transparent 8%,black 82%); }
+  .board-inner,.featured-section { max-width:66rem; margin:auto; padding:3.1rem 2rem; }
+  .board-inner { display:grid; grid-template-columns: .99fr 1.01fr; gap:2rem; align-items:center; }
+  .eyebrow { color:#75dca9; text-transform:uppercase; font:600 .75rem/1.6 var(--font-mono); letter-spacing:.09em; }
+  h1 { font-weight:750; letter-spacing:.025em; font-size:clamp(2.5rem,4.5vw,3.6rem); line-height:1.2; margin:1rem 0; }
+  h1 span { display:block; margin-top:.75rem; color:#ceebdd; font-size:clamp(1.25rem,2.2vw,1.65rem); font-weight:600; }
+  .hero-description { font-size:1rem; line-height:1.95; max-width:28em; color:#becbd2; text-wrap:pretty; }
+  .hero-actions { display:flex; gap:1.5rem; align-items:center; margin-top:1.75rem; font-size:.92rem; font-weight:600; }
+  .hero-actions a { min-height:44px; display:inline-flex; align-items:center; gap:.65rem; }
+  .primary-action { color:#061410; background:#73e7af; padding:.72rem 1.15rem; border-radius:.45rem; }
+  .primary-action:hover { background:#a5f4d1; }
+  .hero-actions a:not(.primary-action):hover { color:#73e7af; }
+  .board-photo { display:block; text-align:center; }
+  .board-photo img { width:100%; height:auto; filter:drop-shadow(0 12px 26px #01090675); }
+  .board-photo span { display:flex; align-items:center; justify-content:center; gap:.55rem; margin-top:.65rem; color:#abbebd; font-size:.8rem; }
+  .board-photo b { color:#7be2b6; font:500 .74rem var(--font-mono); }
+  .board-photo i { width:1.6rem; height:1px; background:#536c63; margin:0 .32rem; }
+  .featured-section { padding-block:2.6rem 3rem; }
+  @media(max-width:760px) {
+    .board-inner,.featured-section { padding:1.75rem 1rem; }
+    .board-inner { grid-template-columns:1fr; gap:1.25rem; }
+    .board-photo img { max-width:23rem; width:89%; margin:auto; }
+    .board-photo span { margin-top:.27rem; font-size:.75rem; }
+    .eyebrow { font-size:.69rem; letter-spacing:.055em; }
+    h1 { font-size:2.2rem; margin:.6rem 0 .75rem; }
+    h1 span { font-size:1.19rem; margin-top:.5rem; }
+    .hero-description { font-size:.915rem; line-height:1.8; }
+    .hero-actions { gap:1rem; margin-top:1rem; font-size:.85rem; }
+    .primary-action { padding:.63rem .78rem; }
+    .board-hero::before { mask-image:linear-gradient(0deg,#000,transparent 95%); }
   }
-</script>
+</style>

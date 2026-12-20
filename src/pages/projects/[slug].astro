@@ -1,4 +1,5 @@
 ---
+import ImageViewer from '../../components/ImageViewer.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import FirWaveDemo from '../../components/FirWaveDemo.astro';
 import ModThresholdDemo from '../../components/ModThresholdDemo.astro';
@@ -7,77 +8,69 @@ import { getCollection, render } from 'astro:content';
 
 export async function getStaticPaths() {
   const projects = await getCollection('projects');
+  const hardware = projects.filter(p => p.data.group === 'hardware').sort((a, b) => a.data.weight - b.data.weight);
   return projects.map((project) => ({
     params: { slug: project.id },
-    props: { project },
+    props: {
+      project,
+      next: project.data.group === 'hardware'
+        ? hardware[(hardware.indexOf(project) + 1) % hardware.length] : undefined,
+    },
   }));
 }
 
-const { project } = Astro.props;
-const { Content } = await render(project);
+const { project, next } = Astro.props;
+const { Content, headings } = await render(project);
+const sections = headings.filter(h => h.depth === 2);
+const featured = project.data.tier === 'featured';
 const { title, summary, tags, period, metrics, sourceRepo, sourceRepoCN, report, cover, coverAlt, copyrightNote, repoNote, demo } = project.data;
 
-const hasLinks = Boolean(sourceRepo || sourceRepoCN || report || repoNote);
+const publicNote = repoNote?.includes('（T2）') ? undefined : repoNote;
+const hasLinks = Boolean(sourceRepo || sourceRepoCN || report || publicNote);
 const coverIsSvg = Boolean(cover?.endsWith('.svg'));
 ---
 
 <BaseLayout title={title} description={summary} heroImage={cover}>
-  <article class="mx-auto max-w-5xl px-4 py-10 sm:py-14">
-    <!-- ① 一句话定位 + 技术栈 -->
-    <header>
-      <p class="kicker">/projects/{project.id}</p>
-      <h1 class="mt-3 text-3xl font-bold text-balance sm:text-4xl">{title}</h1>
-      <p class="mt-4 max-w-3xl text-[15px] leading-8 text-fg-300">{summary}</p>
-      <div class="mt-5 flex flex-wrap items-center gap-1.5">
-        {tags.map((t) => <span class="tag">{t}</span>)}
-        <span class="tag border-amb-500/40 text-amb-400">{period}</span>
+  <article class="project-story mx-auto max-w-5xl px-4 py-7 sm:py-11">
+    <header class:list={['story-lead', { 'story-split': cover && featured }]}>
+      <div>
+        <p class="kicker">{period}</p>
+        <h1 class="mt-3 text-3xl font-bold text-balance sm:text-4xl">{title}</h1>
+        <p class="mt-4 max-w-3xl leading-7 text-fg-300">{summary}</p>
+        <div class="mt-4 flex flex-wrap items-center gap-1.5">
+          {tags.slice(0, featured ? 4 : tags.length).map((t) => <span class="tag">{t}</span>)}
+        </div>
       </div>
-    </header>
-
-    <!-- 量化指标条 -->
-    {
-      metrics.length > 0 && (
-        <dl class="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {metrics.map((m) => (
-            <div class="stat-cell">
-              <dd class="font-mono text-lg text-amb-400">{m.value}</dd>
-              <dt class="mt-1 text-xs text-fg-500">{m.label}</dt>
-            </div>
-          ))}
-        </dl>
-      )
-    }
-
-    {
-      cover && (
-        <figure class="mt-8">
-          <img
-            src={cover}
-            alt={coverAlt ?? `${title} 配图`}
-            width={1200}
-            height={640}
-            loading="eager"
-            fetchpriority="high"
-            decoding="async"
-            class:list={[
-              'w-full rounded-xl border border-ink-700',
-              coverIsSvg ? 'bg-ink-900' : 'bg-white/95 p-2',
-            ]}
-          />
-          {coverAlt && <figcaption class="mt-2 text-center text-xs text-fg-500">{coverAlt}</figcaption>}
+      {cover && (
+        <figure class="story-cover">
+          <img src={cover} alt={coverAlt ?? title} width={1200} height={720}
+            loading="eager" fetchpriority="high" decoding="async"
+            class:list={['w-full rounded-xl border border-ink-700', { 'contain-cover': coverIsSvg || project.id === 'zu07-optical-carrier' }]} />
+          {coverAlt && <figcaption>{coverAlt}</figcaption>}
         </figure>
-      )
-    }
-
-    <!-- 内置数据演示（放在正文最前面，按 demo 数组顺序渲染） -->
-    {demo?.includes('acoustic-flow') && <AcousticFlowDemo />}
-    {demo?.includes('fir-wave') && <FirWaveDemo />}
+      )}
+    </header>
+    {metrics.length > 0 && (
+      <dl class="story-metrics">
+        {metrics.map((m) => (
+          <div><dt>{m.label}</dt><dd>{m.value}</dd></div>
+        ))}
+      </dl>
+    )}
+    {sections.length > 1 && (
+      <nav class="chapter-nav" aria-label="文章目录">
+        {sections.map((h) => <a href={'#' + h.slug}>{h.text}</a>)}
+        {demo?.includes('acoustic-flow') && <a href="#aflow">交互演示</a>}
+      </nav>
+    )}
     {demo?.includes('mod-threshold') && <ModThresholdDemo />}
-
-    <!-- 正文（背景/架构/亮点/成果 按 md 内小节组织） -->
-    <div class="prose-md mt-4">
+    <div class="prose-md">
       <Content />
     </div>
+    <!-- 按实物、验证记录、算法演示的顺序阅读，避免混淆不同阵列配置。 -->
+    {demo?.includes('acoustic-flow') && <AcousticFlowDemo />}
+    {demo?.includes('fir-wave') && <FirWaveDemo />}
+    <ImageViewer />
 
     <!-- ⑦ 相关资源 -->
     {
@@ -108,7 +101,7 @@ const coverIsSvg = Boolean(cover?.endsWith('.svg'));
               </li>
             )}
           </ul>
-          {repoNote && <p class="mt-4 text-xs leading-6 text-fg-500">{repoNote}</p>}
+          {publicNote && <p class="mt-4 text-xs leading-6 text-fg-500">{publicNote}</p>}
         </section>
       )
     }
@@ -121,7 +114,11 @@ const coverIsSvg = Boolean(cover?.endsWith('.svg'));
 
     <nav class="mt-10 flex items-center justify-between border-t border-ink-700/60 pt-6" aria-label="分页">
       <a href="/projects/" class="inline-flex h-11 items-center text-sm text-sig-400 hover:text-sig-500">← 返回项目列表</a>
-      <a href="/" class="inline-flex h-11 items-center text-sm text-fg-500 hover:text-fg-100">回首页</a>
+      {next ? (
+        <a href={'/projects/' + next.id + '/'} class="max-w-[57%] py-3 text-right text-sm text-phos-400">
+          <span class="block text-xs text-fg-300">下一个硬件项目</span>{next.data.title} →
+        </a>
+      ) : <a href="/" class="inline-flex h-11 items-center text-sm text-fg-500 hover:text-fg-100">回首页</a>}
     </nav>
   </article>
 </BaseLayout>

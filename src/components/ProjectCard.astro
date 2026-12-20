@@ -12,6 +12,7 @@ interface Props {
 const { project, eager = false, size = 'sm' } = Astro.props;
 const { title, cover, coverAlt, summary, tags, metrics, tier, period } = project.data;
 const href = `/projects/${project.id}/`;
+const featured = tier === 'featured';
 const isSvg = Boolean(cover?.endsWith('.svg'));
 ---
 
@@ -32,7 +33,7 @@ const isSvg = Boolean(cover?.endsWith('.svg'));
         decoding="async"
         class:list={[
           'w-full border-b border-ink-700 transition-transform duration-300 group-hover:scale-[1.02]',
-          isSvg ? 'object-contain bg-[#0f1420]' : 'object-cover',
+          isSvg || project.id === 'zu07-optical-carrier' ? 'object-contain bg-black' : 'object-cover',
           size === 'lg' ? 'h-56 sm:h-64' : 'h-44',
         ]}
       />
@@ -41,7 +42,7 @@ const isSvg = Boolean(cover?.endsWith('.svg'));
   <div class="flex flex-1 flex-col gap-3 p-4 sm:p-5">
     <div class="flex items-center justify-between gap-2 font-mono text-xs">
       <span class:list={[tier === 'featured' ? 'text-phos-400' : 'text-fg-500']}>
-        {tier === 'featured' ? '★ 精选' : '· 项目'}
+        {featured ? '硬件设计' : '项目'}
       </span>
       <span class="text-fg-500">{period}</span>
     </div>
@@ -50,9 +51,9 @@ const isSvg = Boolean(cover?.endsWith('.svg'));
         {title}
       </a>
     </h3>
-    <p class="text-sm leading-relaxed text-fg-300 line-clamp-3">{summary}</p>
+    <p class:list={["text-sm leading-7 text-fg-300", !featured && "line-clamp-3"]}>{summary}</p>
     {
-      metrics.length > 0 && (
+      !featured && metrics.length > 0 && (
         <div class="mt-auto grid grid-cols-2 gap-2 pt-2">
           {metrics.slice(0, 2).map((m) => (
             <div class="stat-cell">
@@ -63,8 +64,8 @@ const isSvg = Boolean(cover?.endsWith('.svg'));
         </div>
       )
     }
-    <div class="flex flex-wrap gap-1.5 pt-1">
-      {tags.slice(0, 5).map((t) => <span class="tag">{t}</span>)}
+    <div class="mt-auto flex flex-wrap gap-1.5 pt-1">
+      {tags.slice(0, featured ? 3 : 5).map((t) => <span class="tag">{t}</span>)}
     </div>
   </div>
 </article>

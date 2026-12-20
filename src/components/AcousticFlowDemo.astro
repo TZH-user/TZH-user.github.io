@@ -1,10 +1,7 @@
 ---
 /**
- * 声学相机工作流五段演示（数据驱动，素材全部来自项目实测存档）
- * 段落：PDM 采集 → FPGA 定点抽取链 → 上行帧/突发锁存 → 相干对齐+CBF → 空间热力图
- * 参数引自项目 README/《定点化规格》/上位机源码（cbf_core.py 等）；
- * 第①段阵列按库内真实坐标渲染（arms12_x10 CSV，12 臂 × 10 麦全阵列，Zynq 世代主参考），
- * 坐标由 scripts/gen-arm-array.mjs 生成；已上板首代为 34 麦三臂（页首摆位图）。
+ * 声学相机演示组合了 120 麦坐标模型、定点链和 34 麦样机的验证记录。
+ * 坐标由 scripts/gen-arm-array.mjs 生成，与本页 132 麦实物分开标注。
  */
 import armArray from '../lib/data/arm-array.json';
 
@@ -87,21 +84,20 @@ const maps = [
 ];
 
 const stages = [
-  { id: 's1', label: '① 听 · PDM 采集', hint: '120 麦全阵列 · 2.048 MHz' },
-  { id: 's2', label: '② 洗 · 定点抽取链', hint: 'CIC→差分→FIR→DC' },
-  { id: 's3', label: '③ 传 · 帧上行', hint: '288bit 帧 + 突发锁存' },
-  { id: 's4', label: '④ 算 · 对齐+CBF', hint: 'Goertzel · 时戳对齐' },
-  { id: 's5', label: '⑤ 看 · 空间热力图', hint: '方位×俯仰 · ~2.5 s/轮' },
+  { id: 's1', label: '① PDM 采集', hint: '120 麦坐标模型 · 2.048 MHz' },
+  { id: 's2', label: '② 定点抽取', hint: 'CIC→差分→FIR→DC' },
+  { id: 's3', label: '③ 帧上行', hint: '288bit 帧 + 突发锁存' },
+  { id: 's4', label: '④ 对齐与 CBF', hint: 'Goertzel · 时戳对齐' },
+  { id: 's5', label: '⑤ 空间热力图', hint: '方位×俯仰 · ~2.5 s/轮' },
 ];
 ---
 <section id="aflow" class="aflow mt-12 panel p-4 sm:p-6" aria-label="工作流演示：从 PDM 比特流到空间热力图">
   <header class="flex flex-wrap items-end justify-between gap-3">
     <div>
-      <p class="kicker">workflow demo · 参数与图均取自项目存档</p>
+      <p class="kicker">采集链演示 · 模型与样机记录</p>
       <h2 class="mt-2 text-xl font-semibold text-fg-100 sm:text-2xl">从 PDM 比特流到空间热力图</h2>
       <p class="mt-2 max-w-3xl text-sm leading-7 text-fg-300">
-        一台"看得见声音方向"的相机：麦克风阵列<b class="text-phos-300">听</b>声，芯片把一比特流<b class="text-phos-300">洗</b>净，
-        按<b class="text-phos-300">传</b>输帧送进上位机，<b class="text-phos-300">算</b>出声源方向，屏幕上就<b class="text-phos-300">看</b>见一张热力图——五步，每步几秒。
+        选择下方步骤查看信号如何从 PDM 比特流变成热力图。阵列示意采用 120 麦坐标模型，采集与成像记录采用 34 麦样机数据，另含合成信号验证。
       </p>
     </div>
     <div class="aflow-ctl flex items-center gap-2" hidden>
@@ -124,10 +120,10 @@ const stages = [
 
   <div class="aflow-stage mt-5">
     <!-- ① PDM 采集 -->
-    <section data-aflow-panel aria-label="① 听 · PDM 采集">
+    <section data-aflow-panel aria-label="① PDM 采集">
       <div class="grid gap-5 lg:grid-cols-[1.2fr_1fr]">
         <figure class="m-0">
-          <svg viewBox="0 0 560 340" class="w-full" role="img" aria-label="120 麦克风全阵列（真实坐标）与声波波前动画">
+          <svg viewBox="0 0 560 340" class="w-full" role="img" aria-label="120 麦仿真坐标与声波波前动画">
             <!-- 波前（从音箱向阵列扩散，R=430 ±22°） -->
             <g class="aflow-wfs" fill="none" stroke="#34d17e" stroke-width="2">
               {[0, 0.9, 1.8, 2.7].map((d) => (
@@ -164,7 +160,7 @@ const stages = [
             <text x={mic1.x + 9} y={mic1.y + 4} fill="#ffd54a" font-size="10.5" font-weight="600">M1</text>
             <circle cx={mic120.x} cy={mic120.y} r="5" fill="none" stroke="#ffd54a" stroke-width="1.4" />
             <text x={mic120.x + 9} y={mic120.y + 12} fill="#ffd54a" font-size="10.5" font-weight="600">M120</text>
-            <text x={CX} y={CY + R_OUT + 26} fill="#7b8ea3" font-size="12" text-anchor="middle">120 麦全阵列 · 12 臂 × 10 · 半径 1 m（真实坐标渲染）</text>
+            <text x={CX} y={CY + R_OUT + 26} fill="#7b8ea3" font-size="12" text-anchor="middle">120 麦坐标模型 · 12 臂 × 10 · 模型半径 1 m</text>
             <!-- 音箱 -->
             <rect x={SPK.x} y={SPK.y - 32} width="30" height="64" rx="4" fill="#2a3f5f" stroke="#4a6a94" />
             <circle cx={SPK.x + 15} cy={SPK.y} r="10" fill="none" stroke="#7d9cc4" />
@@ -173,12 +169,12 @@ const stages = [
           </svg>
           <figcaption class="mt-2 text-xs leading-6 text-fg-500">
             同一声波到达每只麦克风的时间差不同——波前扫过时各麦依次点亮，这个微小时间差就是声源定位的物理依据。
-            12 条臂各旋 4 圈、相邻臂错开 30°，把整个圆盘铺满；坐标取自库内 arms12_x10 CSV。
+            图中 12 条螺旋臂相邻错开 30°，每臂取 10 个坐标点。
           </figcaption>
         </figure>
         <ul class="m-0 grid list-none content-start gap-2.5 p-0 text-sm">
           <li class="aflow-chip"><b>听什么：一比特的"沙沙"声</b><span>MEMS 麦克风输出 PDM 调制比特流，1-bit @ 2.048 MHz， CPLD 同源扇出、19 线 FPC 进板</span></li>
-          <li class="aflow-chip"><b>两代阵列，一条链路</b><span>全阵列 120 麦（本图，Zynq 世代主参考）；已上板首代 34 麦三臂——全扫 34/34 通过，RMS 一致性 ±4.9 dB</span></li>
+          <li class="aflow-chip"><b>模型与样机</b><span>120 麦用于坐标演示。三臂样机完成 34/34 接线扫描，RMS 一致性 ±4.9 dB</span></li>
           <li class="aflow-chip"><b>节奏有多紧</b><span>clk_sys = 147.456 MHz = 72 × PDM，一个 PDM 周期只有 18 拍计算窗</span></li>
           <li class="aflow-chip"><b>先保证听得对</b><span>逐麦健康门限：坏麦/嫌疑麦自动剔除，有效麦不足 4 个即报警</span></li>
         </ul>
@@ -283,14 +279,14 @@ const stages = [
     </section>
 
     <!-- ⑤ 空间热力图 -->
-    <section data-aflow-panel aria-label="⑤ 实测空间热力图" hidden>
+    <section data-aflow-panel aria-label="⑤ 空间热力图" hidden>
       <p class="m-0 text-sm leading-7 text-fg-300">
-        上位机实时渲染方位×俯仰功率热力图（turbo 色标、峰值星标、坏麦自动剔除）。以下三帧均为 <b class="text-fg-100">sim/ 目录的实测存档</b>：
+        上位机实时渲染方位×俯仰功率热力图（turbo 色标、峰值星标、坏麦自动剔除）。下方分别展示合成源验证帧和样机采集结果。
       </p>
       <div class="aflow-maps mt-4">
         {maps.map((m, i) => (
           <figure data-aflow-map data-i={i} class="m-0" hidden={i !== 0}>
-            <img src={m.src} width={m.w} height={m.h} loading="lazy" decoding="async" alt={`实测 CBF 热力图：${m.label}`} class="afig w-full rounded-lg border border-ink-700" />
+            <img src={m.src} width={m.w} height={m.h} loading="lazy" decoding="async" alt={`CBF 验证热力图：${m.label}`} class="afig w-full rounded-lg border border-ink-700" />
             <figcaption class="mt-2 flex flex-wrap items-baseline gap-x-3 text-xs leading-6">
               <b class="text-phos-300">{m.label}</b>
               <span class="text-fg-500">{m.note}</span>
@@ -309,7 +305,7 @@ const stages = [
   </div>
 
   <p class="mt-5 border-t border-ink-700/60 pt-3 text-xs leading-6 text-fg-500">
-    参数引自《定点化规格》与上位机源码；热力图为上位机实测存档，闭环/响应图为 MATLAB 金模型输出；阵列图为拓扑示意。
+    参数引自《定点化规格》与上位机源码；热力图含合成源验证与样机采集存档，闭环/响应图为 MATLAB 金模型输出；阵列图为拓扑示意。
   </p>
 </section>
 

@@ -16,11 +16,11 @@ import { SITE } from '../config';
         <ul class="mt-4 space-y-4 text-sm leading-7 text-fg-300">
           <li>
             <strong class="text-fg-100">板卡设计。</strong>
-            从原理图、PCB 布局布线到 Gerber、打样贴片与板级调试：声学相机四层主控板与十二悬臂阵列整板（120 麦，PoE 网口供电，打样贴片一次成功）；低噪声 ±5 V 电源模块（四层板，TPS5430 预稳压 + TPS7A4701/TPS7A3301 低噪声 LDO）；通信信号分析仪的 IQ 混频前端与双 ADC 1.024 MHz 同步采集板。
+            独立设计声学相机的两块四层 PCB。阵列按 12 臂、每臂 11 只排布，共 132 只麦克风。送厂前逐项核对 BOM、封装与贴装资料，回板后验证主控和阵列的 PoE 供电、时钟与采集链路。另完成 ±5 V 电源样机及通信信号分析仪的 IQ 前端设计。
           </li>
           <li>
             <strong class="text-fg-100">高速载板与时钟（在研）。</strong>
-            基于 ZU07 MPSoC 的多光口载板：2 组 2×4 SFP+ 共 16 口 + 1 路 QSFP+（4 通道）；QSFP+ 恢复时钟经 LMK00304 扇出 4 路差分时钟到 GTH Quad 223–226，驱动 16 口 SFP+ 时钟分发；CDCM61002 提供 25 MHz 本地参考，TXS0108E 跨压域管理总线——Cadence OrCAD 原理图完成，Allegro 布局进行中。
+            基于 ZU07 核心板规划 16 口 SFP+ 和 1 口四通道 QSFP+，设计本地参考与恢复时钟的选择和分发电路。已完成 OrCAD 原理图，正在使用 Allegro 布局。
           </li>
           <li>
             <strong class="text-fg-100">板级仿真与调试。</strong>
