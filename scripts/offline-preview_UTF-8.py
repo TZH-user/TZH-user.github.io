@@ -25,6 +25,6 @@ for file in root.rglob('*'):
             clean += 'index.html'
         to = posixpath.relpath(clean, rel.parent.as_posix())
         return attr + '="' + to + sep + suffix + '"'
-    html = re.sub(r'\b(href|src|poster)="(/(?!/)[^"]*)"', local_ref, file.read_text('utf-8'))
+    html = re.sub(r'\b(href|src|poster|srcset)="(/(?!/)[^"]*)"', local_ref, file.read_text('utf-8'))
     target.write_text(html, encoding='utf-8', newline='\n')
 print(preview / 'index.html')

@@ -1,5 +1,5 @@
 ---
-/** 只增强正文和封面图，保留交互演示自己的触控逻辑。 */
+/** 正文、封面和演示存档图可查看大图，交互绘图区保留自己的触控逻辑。 */
 ---
 <dialog id="photo-viewer" aria-label="项目图片查看器">
   <div class="photo-bar">
@@ -27,7 +27,7 @@
   const previous = viewer.querySelector<HTMLButtonElement>('[data-prev]')!;
   const next = viewer.querySelector<HTMLButtonElement>('[data-next]')!;
   const pictures = Array.from(document.querySelectorAll<HTMLImageElement>(
-    '.story-cover img, .prose-md img'
+    '.story-cover img, .prose-md img, #aflow .record-grid img'
   )).filter(img => !img.closest('a,button'));
   let index = 0;
   let startX = 0;
@@ -48,6 +48,8 @@
     const src = pictures[index];
     large.src = src.currentSrc || src.src;
     large.alt = src.alt;
+    // 软件全窗口图里的引脚标注较小，放大时至少保留原始图像宽度。
+    stage.style.setProperty('--detail-width', src.hasAttribute('data-native-zoom') ? src.naturalWidth + 'px' : '0px');
     if (!large.isConnected) stage.append(large);
     caption.textContent = src.closest('figure')?.querySelector('figcaption')?.textContent || src.alt;
     label.textContent = (index + 1) + ' / ' + pictures.length;
@@ -118,5 +120,5 @@
   button:disabled { visibility:hidden; }
   .photo-stage { overflow:auto; overscroll-behavior:contain; }
   .photo-stage :global(img) { width:100%; height:100%; object-fit:contain; cursor:zoom-in; }
-  .photo-stage.magnified :global(img) { width:max(190%, min(1450px, 340vw)); max-width:none; height:auto; min-height:100%; cursor:zoom-out; }
+  .photo-stage.magnified :global(img) { width:max(190%, min(1450px, 340vw), var(--detail-width, 0px)); max-width:none; height:auto; min-height:100%; cursor:zoom-out; }
 </style>

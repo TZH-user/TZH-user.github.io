@@ -19,7 +19,13 @@ metrics:
 
 我以 MZU07A 核心板为基础，负责载板原理图、高速通道与板间连接器引脚映射、参考时钟树、管理总线及 PCB 布局。两组 2 × 4 的 SFP+ 笼子提供 16 个光口，另一只 QSFP+ 笼子提供 4 条高速通道。
 
-![载板系统框图 Rev D，标出光模块、核心板接口、电源与调试接口](/assets/shots/zu07-block.webp)
+<figure>
+  <picture>
+    <source media="(max-width: 680px)" srcset="/assets/diagrams/zu07-system-mobile_UTF-8.svg" />
+    <img src="/assets/diagrams/zu07-system_UTF-8.svg" alt="ZU07 载板框图。16 路 SFP+ 接 GTH 223 至 226，4 路 QSFP+ 接 GTH 227。管理信号经 TXS0108E 连接 PL。" />
+  </picture>
+  <figcaption>17 个光口对应 20 条高速收发通道。模块管理信号单独经过电平转换，接入核心板 PL 侧。</figcaption>
+</figure>
 
 **设计进度**　原理图已完成，已在 Allegro 中放置光口笼子并检查互连走向。接下来要检查差分对约束、参考平面连续性和布线空间。当前页面展示的是设计方案，尚无成板同步精度或链路性能实测。
 
@@ -51,7 +57,18 @@ metrics:
 
 </details>
 
-![OrCAD 参考时钟页，CDCM61002、LMK00304 与五组 GTH 参考时钟连接](/assets/shots/zu07-clock.webp)
+<figure>
+  <img src="/assets/shots/zu07-clock.webp" width="1600" height="1032" loading="lazy" alt="P11 参考时钟原理图局部，标出 CDCM61002 的两组输出和 LMK00304 的时钟输入" />
+  <figcaption>沿 U19 的 OUT0 可追到 U20 的 CLKIN0。OUT1 经过 C262、C263，送往 GTH 227。</figcaption>
+</figure>
+
+<details>
+<summary>查看 Cadence 原理图完整窗口 · P11_PL_CLOCK</summary>
+<figure>
+  <img src="/assets/shots/zu07-cadence-clock.webp" width="2488" height="1440" data-native-zoom="true" loading="lazy" alt="Cadence Allegro System Design Authoring 的 P11_PL_CLOCK 工作窗口，含工程树、时钟原理图与器件引脚" />
+  <figcaption>左侧为工程页目录，图纸中央是 U19，右侧是 U20。放大可核对两路时钟输入及选源引脚。</figcaption>
+</figure>
+</details>
 
 ## 电源与接口
 

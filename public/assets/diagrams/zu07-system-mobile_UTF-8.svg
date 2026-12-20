@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="718" viewBox="0 0 440 718" role="img" aria-label="ZU07 载板框图。三个光口笼子的收发、管理、时钟与电源分组。">
+<title>ZU07 载板框图。三个光口笼子的收发、管理、时钟与电源分组。</title>
+<defs>
+  <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="0.8" fill="#334556" opacity=".47"/></pattern>
+  <marker id="lane" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#61e5bb"/></marker>
+  <marker id="io" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#81b9ff"/></marker>
+  <marker id="clk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#ffc066"/></marker>
+  <marker id="pwr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#bfcee0"/></marker>
+</defs>
+<rect width="440" height="718" fill="#0c141d"/><rect width="440" height="718" fill="url(#dots)"/>
+<g font-family="Segoe UI, Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" fill="#eef5fa" text-anchor="middle">
+<text x="19" y="37" fill="#eef5fa" font-size="22" font-weight="700" text-anchor="start">ZU07 载板互连</text>
+<text x="421" y="36" fill="#61e5bb" font-size="17" font-weight="650" text-anchor="end">MZU07A</text>
+<path d="M18 55H422" stroke="#bfcee0" stroke-width="0.5" stroke-linejoin="round" fill="none"/>
+<text x="20" y="86" fill="#bfcee0" font-size="16" font-weight="600" text-anchor="start">光模块</text>
+<text x="419" y="86" fill="#bfcee0" font-size="16" font-weight="600" text-anchor="end">核心板收发器</text>
+<rect x="268" y="105" width="154" height="140" rx="9" fill="#102e31" stroke="#387967" stroke-width="1.5"/>
+<text x="345" y="144" fill="#61e5bb" font-size="20" font-weight="650" text-anchor="middle">GTH</text>
+<text x="345" y="173" fill="#61e5bb" font-size="21" font-weight="700" text-anchor="middle">223 – 226</text>
+<text x="345" y="213" fill="#bfcee0" font-size="17" font-weight="500" text-anchor="middle">4 × 4 通道</text>
+<rect x="268" y="261" width="154" height="64" rx="9" fill="#102e31" stroke="#387967" stroke-width="1.5"/>
+<text x="345" y="287" fill="#61e5bb" font-size="19" font-weight="650" text-anchor="middle">GTH 227</text>
+<text x="345" y="311" fill="#bfcee0" font-size="15" font-weight="500" text-anchor="middle">4 通道 · CDR</text>
+<rect x="18" y="105" width="149" height="64" rx="9" fill="#102426" stroke="#315a58" stroke-width="1.5"/>
+<text x="92" y="133" fill="#f4faff" font-size="18" font-weight="650" text-anchor="middle">SFP+  ·  A 组</text>
+<text x="92" y="157" fill="#bfcee0" font-size="16" font-weight="500" text-anchor="middle">J1  /  2 × 4 口</text>
+<path d="M170 142H265" stroke="#61e5bb" stroke-width="2.2" stroke-linejoin="round" fill="none" marker-start="url(#lane)" marker-end="url(#lane)"/>
+<text x="217" y="131" fill="#61e5bb" font-size="16" font-weight="600" text-anchor="middle">收发 × 8</text>
+<rect x="18" y="181" width="149" height="64" rx="9" fill="#102426" stroke="#315a58" stroke-width="1.5"/>
+<text x="92" y="209" fill="#f4faff" font-size="18" font-weight="650" text-anchor="middle">SFP+  ·  B 组</text>
+<text x="92" y="233" fill="#bfcee0" font-size="16" font-weight="500" text-anchor="middle">J2  /  2 × 4 口</text>
+<path d="M170 218H265" stroke="#61e5bb" stroke-width="2.2" stroke-linejoin="round" fill="none" marker-start="url(#lane)" marker-end="url(#lane)"/>
+<text x="217" y="207" fill="#61e5bb" font-size="16" font-weight="600" text-anchor="middle">收发 × 8</text>
+<rect x="18" y="261" width="149" height="64" rx="9" fill="#102426" stroke="#315a58" stroke-width="1.5"/>
+<text x="92" y="289" fill="#f4faff" font-size="18" font-weight="650" text-anchor="middle">QSFP+</text>
+<text x="92" y="313" fill="#bfcee0" font-size="16" font-weight="500" text-anchor="middle">J3  /  1 口</text>
+<path d="M170 298H265" stroke="#61e5bb" stroke-width="2.2" stroke-linejoin="round" fill="none" marker-start="url(#lane)" marker-end="url(#lane)"/>
+<text x="217" y="287" fill="#61e5bb" font-size="16" font-weight="600" text-anchor="middle">收发 × 4</text>
+<text x="18" y="366" fill="#ffc066" font-size="17" font-weight="650" text-anchor="start">参考时钟</text>
+<text x="421" y="366" fill="#bfcee0" font-size="15" font-weight="500" text-anchor="end">本地参考 + 链路恢复</text>
+<rect x="18" y="385" width="182" height="65" rx="9" fill="#322717" stroke="#856637" stroke-width="1.5"/>
+<text x="109" y="411" fill="#ffc066" font-size="18" font-weight="650" text-anchor="middle">CDCM61002</text>
+<text x="109" y="435" fill="#bfcee0" font-size="16" font-weight="500" text-anchor="middle">25 MHz 输入</text>
+<rect x="241" y="385" width="181" height="65" rx="9" fill="#322717" stroke="#856637" stroke-width="1.5"/>
+<text x="331" y="411" fill="#ffc066" font-size="18" font-weight="650" text-anchor="middle">LMK00304</text>
+<text x="331" y="435" fill="#bfcee0" font-size="16" font-weight="500" text-anchor="middle">选源 · 四路扇出</text>
+<path d="M201 418H238" stroke="#ffc066" stroke-width="2.2" stroke-linejoin="round" fill="none" marker-end="url(#clk)"/>
+<path d="M70 450V487" stroke="#ffc066" stroke-width="2.2" stroke-linejoin="round" fill="none" marker-end="url(#clk)"/>
+<path d="M150 490V466H277V452" stroke="#ffc066" stroke-width="2.2" stroke-linejoin="round" fill="none" marker-end="url(#clk)"/>
+<path d="M362 450V487" stroke="#ffc066" stroke-width="2.2" stroke-linejoin="round" fill="none" marker-end="url(#clk)"/>
+<rect x="18" y="490" width="182" height="45" rx="9" fill="#121f2b" stroke="#35495a" stroke-width="1.5"/>
+<text x="109" y="519" fill="#bfcee0" font-size="18" font-weight="650" text-anchor="middle">GTH 227</text>
+<rect x="241" y="490" width="181" height="45" rx="9" fill="#121f2b" stroke="#35495a" stroke-width="1.5"/>
+<text x="331" y="519" fill="#bfcee0" font-size="17" font-weight="650" text-anchor="middle">GTH 223 – 226</text>
+<text x="218" y="484" fill="#ffc066" font-size="14.5" font-weight="500" text-anchor="middle">恢复时钟</text>
+<path d="M18 558H422" stroke="#bfcee0" stroke-width="0.5" stroke-linejoin="round" fill="none"/>
+<text x="20" y="593" fill="#81b9ff" font-size="17" font-weight="650" text-anchor="start">管理</text>
+<text x="91" y="593" fill="#deebf5" font-size="17" font-weight="500" text-anchor="start">光模块 ↔ 17 × TXS0108E ↔ PL</text>
+<text x="20" y="635" fill="#81b9ff" font-size="17" font-weight="650" text-anchor="start">调试</text>
+<text x="91" y="635" fill="#deebf5" font-size="17" font-weight="500" text-anchor="start">RGMII  /  UART  /  JTAG</text>
+<text x="20" y="677" fill="#bfcee0" font-size="17" font-weight="650" text-anchor="start">供电</text>
+<text x="91" y="677" fill="#deebf5" font-size="17" font-weight="500" text-anchor="start">12 V → 核心板及两路降压</text>
+<text x="91" y="701" fill="#bfcee0" font-size="15" font-weight="500" text-anchor="start">TPS54327 × 2 → 3.3 V / 1.8 V</text>
+</g>
+</svg>
