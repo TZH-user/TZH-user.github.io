@@ -13,7 +13,7 @@ metrics:
   - { label: 四层 PCB, value: 主控板与阵列板 }
   - { label: 生产交付, value: 首次贴片成功 }
   - { label: 双板供电, value: PoE 实测通过 }
-demo: [acoustic-flow, fir-wave]
+demo: [acoustic-flow]
 ---
 
 ## 两块板怎样配合

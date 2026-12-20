@@ -1,7 +1,6 @@
 ---
 import ImageViewer from '../../components/ImageViewer.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import FirWaveDemo from '../../components/FirWaveDemo.astro';
 import ModThresholdDemo from '../../components/ModThresholdDemo.astro';
 import AcousticFlowDemo from '../../components/AcousticFlowDemo.astro';
 import { getCollection, render } from 'astro:content';
@@ -69,7 +68,6 @@ const coverIsSvg = Boolean(cover?.endsWith('.svg'));
     </div>
     <!-- 按实物、验证记录、算法演示的顺序阅读，避免混淆不同阵列配置。 -->
     {demo?.includes('acoustic-flow') && <AcousticFlowDemo />}
-    {demo?.includes('fir-wave') && <FirWaveDemo />}
     <ImageViewer />
 
     <!-- ⑦ 相关资源 -->

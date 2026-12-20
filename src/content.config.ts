@@ -31,7 +31,7 @@ const projects = defineCollection({
     /** 代码仓库尚未公开时显示的说明 */
     repoNote: z.string().optional(),
     /** 内置交互演示组件（真实数据可视化，渲染在正文之后，按数组顺序渲染多个） */
-    demo: z.array(z.enum(['fir-wave', 'mod-threshold', 'acoustic-flow'])).optional(),
+    demo: z.array(z.enum(['mod-threshold', 'acoustic-flow'])).optional(),
   }),
 });
 

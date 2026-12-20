@@ -62,16 +62,21 @@ metrics:
   <figcaption>沿 U19 的 OUT0 可追到 U20 的 CLKIN0。OUT1 经过 C262、C263，送往 GTH 227。</figcaption>
 </figure>
 
-<details>
-<summary>查看 Cadence 原理图完整窗口 · P11_PL_CLOCK</summary>
-<figure>
-  <img src="/assets/shots/zu07-cadence-clock.webp" width="2488" height="1440" data-native-zoom="true" loading="lazy" alt="Cadence Allegro System Design Authoring 的 P11_PL_CLOCK 工作窗口，含工程树、时钟原理图与器件引脚" />
-  <figcaption>左侧为工程页目录，图纸中央是 U19，右侧是 U20。放大可核对两路时钟输入及选源引脚。</figcaption>
-</figure>
-</details>
-
 ## 电源与接口
 
 - **光模块管理**　17 颗 TXS0108E 负责 3.3 V 与 1.8 V 间的电平转换，按光口分组管理 I²C、TX_DISABLE、TX_FAULT、RX_LOS 等信号。
 - **电源分配**　12 V 输入经开关、保险丝和 LC 滤波后送往核心板，两路 TPS54327 分别产生 3.3 V 与 1.8 V，受核心板使能信号控制。
 - **板级调试**　保留 RGMII 千兆网口、CP2104 串口和 JTAG 调试接口，便于回板后逐项验证。
+
+## Cadence 工程窗口
+
+<div class="evidence-grid software-windows">
+  <figure>
+    <img src="/assets/shots/zu07-cadence-clock.webp" width="2488" height="1440" data-native-zoom="true" loading="lazy" alt="Cadence Allegro System Design Authoring 完整窗口，包含菜单、工具栏、工程树和 P11_PL_CLOCK 原理图" />
+    <figcaption><strong>System Design Authoring</strong><br />在 P11_PL_CLOCK 页核对 U19、U20 的参考时钟输入与选源引脚。</figcaption>
+  </figure>
+  <figure>
+    <img src="/assets/shots/zu07-allegro-layout.webp" width="2488" height="1440" data-native-zoom="true" loading="lazy" alt="Cadence Allegro PCB Designer 完整窗口，包含设计工作流、工具栏、板卡布局、查找面板与命令区" />
+    <figcaption><strong>Allegro PCB Designer</strong><br />检查光口笼子和连接器的相对位置。青色飞线表示仍待布线的连接。</figcaption>
+  </figure>
+</div>

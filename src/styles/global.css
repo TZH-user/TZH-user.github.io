@@ -269,6 +269,8 @@
 .project-story .evidence-grid figure { margin:0; }
 .evidence-grid img { height:auto; aspect-ratio:4/3; object-fit:contain; }
 .evidence-grid img[width="1980"],.evidence-grid img[height="1440"] { aspect-ratio:1; }
+/* 完整软件窗口保留工具栏及上下文面板，使用截图原始比例。 */
+.evidence-grid.software-windows img { aspect-ratio: auto; }
 @media(min-width:760px) {
   .story-split { grid-template-columns:1.05fr 1fr; gap:2.25rem; }
   .story-metrics { grid-template-columns:repeat(4,minmax(0,1fr)); padding:1.35rem 0; gap:.75rem; }
