@@ -1,0 +1,165 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { getCollection } from 'astro:content';
+import { SITE } from '../config';
+
+const projects = await getCollection('projects');
+const featured = projects
+  .filter((p) => p.data.tier === 'featured')
+  .sort((a, b) => a.data.weight - b.data.weight);
+
+const skills = [
+  { area: '板卡设计', items: ['Altium Designer', 'KiCad', 'Cadence OrCAD Capture', 'Allegro', '多层 PCB', '差分走线', 'Gerber / 拼板'] },
+  { area: '板级仿真与电源', items: ['SIwave DC IR Drop', 'EMI Scanner', '平面谐振', '近场仿真', '低噪声 LDO', 'DC-DC', 'TPS5430'] },
+  { area: '高速接口与时钟', items: ['SFP+ / QSFP+', 'SerDes', '50Ω 阻抗匹配', 'CDCM61002', 'LMK00304', 'TXS0108E'] },
+  { area: '板级调试与仪器', items: ['示波器', '频谱仪', '矢量网络分析仪', 'S 参数', 'SCPI / VISA', '上电与波形调试'] },
+  { area: 'MCU / FPGA', items: ['STM32H743', 'Verilog', 'MAX 10 / Cyclone IV', 'Vivado / Quartus', 'CIC / FIR'] },
+  { area: '编程与工具', items: ['C / C++', 'Python', 'MATLAB', 'Git', 'LaTeX'] },
+];
+---
+
+<BaseLayout heroImage="/assets/diagrams/zu07-carrier.svg">
+  <!-- Hero -->
+  <section class="scope-grid border-b border-ink-700/80">
+    <div class="mx-auto max-w-5xl px-4 py-14 sm:py-20">
+      <p class="kicker anim-rise" style="--rise-i:0">$ whoami</p>
+      <h1 class="mt-3 text-3xl font-bold text-balance sm:text-5xl anim-rise" style="--rise-i:1">
+        {SITE.name}
+        <span class="mt-2 block bg-gradient-to-r from-phos-300 via-phos-400 to-sig-400 bg-clip-text text-xl text-transparent sm:text-2xl">
+          {SITE.tagline}
+        </span>
+      </h1>
+      <p class="mt-5 max-w-2xl text-[15px] leading-8 text-fg-300 anim-rise" style="--rise-i:2">{SITE.intro}</p>
+
+      <div class="mt-7 flex flex-wrap gap-3 anim-rise" style="--rise-i:3">
+        <a
+          href="/projects/"
+          class="inline-flex h-12 items-center rounded-lg bg-phos-500 px-6 font-semibold text-ink-950 transition-colors hover:bg-phos-400"
+        >
+          浏览项目 →
+        </a>
+        <a
+          href="/about/"
+          class="inline-flex h-12 items-center rounded-lg border border-ink-600 px-6 text-fg-100 transition-colors hover:border-phos-600/60"
+        >
+          关于我
+        </a>
+      </div>
+
+      <dl class="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4 anim-rise" style="--rise-i:4">
+        <div class="stat-cell">
+          <dd class="font-mono text-2xl text-phos-400" data-count="3">3</dd>
+          <dt class="mt-1 text-xs text-fg-500">完成打样的四层板</dt>
+        </div>
+        <div class="stat-cell">
+          <dd class="font-mono text-2xl text-phos-400" data-count="5">5</dd>
+          <dt class="mt-1 text-xs text-fg-500">硬件项目</dt>
+        </div>
+        <div class="stat-cell">
+          <dd class="font-mono text-2xl text-phos-400" data-count="16">16</dd>
+          <dt class="mt-1 text-xs text-fg-500">口 SFP+ 时钟分发（在研）</dt>
+        </div>
+        <div class="stat-cell">
+          <dd class="font-mono text-2xl text-phos-400">±5 V</dd>
+          <dt class="mt-1 text-xs text-fg-500">低噪声电源样机</dt>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- 精选项目 -->
+  <section class="mx-auto max-w-5xl px-4 py-14" data-reveal>
+    <div class="flex items-end justify-between">
+      <div>
+        <p class="kicker">featured projects</p>
+        <h2 class="mt-2 text-2xl font-bold sm:text-3xl">精选项目</h2>
+      </div>
+      <a href="/projects/" class="shrink-0 text-sm text-sig-400 hover:text-sig-500">全部项目 →</a>
+    </div>
+    <div class="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {featured.map((p, i) => <ProjectCard project={p} eager={i === 0} />)}
+    </div>
+  </section>
+
+  <!-- 技能矩阵 -->
+  <section class="border-y border-ink-700/80 bg-ink-900/40" data-reveal>
+    <div class="mx-auto max-w-5xl px-4 py-14">
+      <p class="kicker">skill matrix</p>
+      <h2 class="mt-2 text-2xl font-bold sm:text-3xl">技能矩阵</h2>
+      <div class="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {
+          skills.map((s) => (
+            <div class="panel p-4">
+              <h3 class="font-mono text-sm text-phos-400">{s.area}</h3>
+              <ul class="mt-3 flex flex-wrap gap-1.5">
+                {s.items.map((it) => (
+                  <li class="tag">{it}</li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 联系 -->
+  <section class="mx-auto max-w-5xl px-4 py-14" data-reveal>
+    <p class="kicker">contact</p>
+    <h2 class="mt-2 text-2xl font-bold sm:text-3xl">联系我</h2>
+    <p class="mt-3 max-w-2xl text-sm leading-7 text-fg-300">{SITE.wechatTip}</p>
+    <div class="mt-6 flex flex-wrap gap-3">
+      <a
+        href={SITE.github}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex h-11 items-center rounded-lg border border-ink-600 px-5 text-sm text-fg-100 hover:border-phos-600/60"
+      >GitHub ↗</a>
+      <a
+        href={SITE.gitee}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex h-11 items-center rounded-lg border border-ink-600 px-5 text-sm text-fg-100 hover:border-phos-600/60"
+      >Gitee ↗</a>
+      <a
+        href={SITE.email}
+        class="inline-flex h-11 items-center rounded-lg border border-ink-600 px-5 text-sm text-fg-100 hover:border-phos-600/60"
+      >邮箱</a>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  // 统计数字 count-up：真实数据入场滚动；系统开启"减少动态效果"时保持静态
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const nums = document.querySelectorAll<HTMLElement>('[data-count]');
+  const render = (el: HTMLElement, v: number) => {
+    el.textContent = String(v) + (el.dataset.suffix ?? '');
+  };
+  if (reduce || !('IntersectionObserver' in window)) {
+    nums.forEach((el) => render(el, Number(el.dataset.count)));
+  } else {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          io.unobserve(entry.target);
+          const el = entry.target as HTMLElement;
+          const target = Number(el.dataset.count);
+          const t0 = performance.now();
+          const dur = 700;
+          const tick = (t: number) => {
+            const p = Math.min(1, (t - t0) / dur);
+            const eased = 1 - Math.pow(1 - p, 3);
+            render(el, Math.round(target * eased));
+            if (p < 1) requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        }
+      },
+      { threshold: 0.6 },
+    );
+    nums.forEach((el) => io.observe(el));
+  }
+</script>

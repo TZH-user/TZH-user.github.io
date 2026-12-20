@@ -1,0 +1,102 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config';
+---
+
+<BaseLayout title="关于" description="硬件方向简历摘要、技能矩阵与联系方式。">
+  <section class="mx-auto max-w-5xl px-4 py-12 sm:py-16">
+    <p class="kicker">/about</p>
+    <h1 class="mt-2 text-3xl font-bold sm:text-4xl">关于我</h1>
+    <p class="mt-5 max-w-3xl text-[15px] leading-8 text-fg-300">{SITE.intro}</p>
+
+    <div class="mt-10 grid gap-6 lg:grid-cols-5">
+      <!-- 方向 -->
+      <div class="panel p-6 lg:col-span-3">
+        <h2 class="text-lg font-semibold text-fg-100">我在做什么</h2>
+        <ul class="mt-4 space-y-4 text-sm leading-7 text-fg-300">
+          <li>
+            <strong class="text-fg-100">板卡设计。</strong>
+            从原理图、PCB 布局布线到 Gerber、打样贴片与板级调试：声学相机四层主控板与十二悬臂阵列整板（120 麦，PoE 网口供电，打样贴片一次成功）；低噪声 ±5 V 电源模块（四层板，TPS5430 预稳压 + TPS7A4701/TPS7A3301 低噪声 LDO）；通信信号分析仪的 IQ 混频前端与双 ADC 1.024 MHz 同步采集板。
+          </li>
+          <li>
+            <strong class="text-fg-100">高速载板与时钟（在研）。</strong>
+            基于 ZU07 MPSoC 的多光口载板：2 组 2×4 SFP+ 共 16 口 + 1 路 QSFP+（4 通道）；QSFP+ 恢复时钟经 LMK00304 扇出 4 路差分时钟到 GTH Quad 223–226，驱动 16 口 SFP+ 时钟分发；CDCM61002 提供 25 MHz 本地参考，TXS0108E 跨压域管理总线——Cadence OrCAD 原理图完成，Allegro 布局进行中。
+          </li>
+          <li>
+            <strong class="text-fg-100">板级仿真与调试。</strong>
+            SIwave 2026 R1 做 DC IR Drop、电流密度、过孔电流、EMI 规则扫描、近场与平面谐振分析；用示波器、频谱仪、矢量网络分析仪完成波形与 S 参数测试、板级问题定位。
+          </li>
+          <li>
+            <strong class="text-fg-100">系统与固件协同。</strong>
+            写过 FPGA PDM 采集链（RTL 与 MATLAB 定点金模型逐位一致）与 STM32H743 固件 / DSP 管线；熟悉 Verilog、C、MATLAB，能把板卡问题追到信号与代码。
+          </li>
+        </ul>
+      </div>
+
+      <!-- 联系 + 教育与荣誉 -->
+      <div class="space-y-6 lg:col-span-2">
+        <div class="panel p-6">
+          <h2 class="text-lg font-semibold text-fg-100">联系方式</h2>
+          <ul class="mt-4 space-y-3 text-sm">
+            <li><a class="link" href={SITE.github} target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
+            <li><a class="link" href={SITE.gitee} target="_blank" rel="noopener noreferrer">Gitee ↗</a></li>
+            <li><a class="link" href={SITE.email}>邮箱</a></li>
+          </ul>
+          <p class="mt-5 border-t border-ink-700/60 pt-4 text-xs leading-6 text-fg-500">
+            招聘联系请优先邮件，附岗位与团队介绍；看到消息通常 24 小时内回复。
+          </p>
+        </div>
+
+        <div class="panel p-6">
+          <h2 class="text-lg font-semibold text-fg-100">教育背景</h2>
+          <ul class="mt-4 space-y-2 text-sm leading-7 text-fg-300">
+            <li>桂林电子科技大学 · 导航工程（信息与通信学院）</li>
+            <li>本科 · 2024.09 入学 · 2028 届</li>
+            <li class="text-fg-500">求职方向：硬件开发 / 高速 PCB · 服务器单板硬件（实习）</li>
+          </ul>
+        </div>
+
+        <div class="panel p-6">
+          <h2 class="text-lg font-semibold text-fg-100">竞赛与荣誉</h2>
+          <ul class="mt-4 space-y-3 text-sm leading-7 text-fg-300">
+            <li>2026 全国大学生电子设计竞赛 · 广西赛区二等奖</li>
+            <li>2026 全国大学生嵌入式芯片与系统设计竞赛 · 南部赛区二等奖</li>
+            <li>桂林电子科技大学电子设计竞赛 · 一等奖（2025.05）</li>
+            <li>桂林电子科技大学"橙色梦想"科技作品竞赛 · 一等奖（2024.12）</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- 完整技能矩阵 -->
+    <div class="mt-10">
+      <h2 class="text-xl font-bold">技能矩阵</h2>
+      <div class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="stat-cell">
+          <h3 class="font-mono text-sm text-phos-400">板卡设计</h3>
+          <p class="mt-2 text-sm text-fg-300">Altium Designer · KiCad · Cadence OrCAD Capture · Allegro · 多层 PCB / 差分走线 / Gerber</p>
+        </div>
+        <div class="stat-cell">
+          <h3 class="font-mono text-sm text-phos-400">板级仿真</h3>
+          <p class="mt-2 text-sm text-fg-300">SIwave 2026 R1 · DC IR Drop · 电流密度 / 过孔电流 · EMI Scanner · 平面谐振 / 近场</p>
+        </div>
+        <div class="stat-cell">
+          <h3 class="font-mono text-sm text-phos-400">高速接口与时钟</h3>
+          <p class="mt-2 text-sm text-fg-300">SFP+ / QSFP+ · SerDes · 50Ω 阻抗匹配 · CDCM61002 · LMK00304 · TXS0108E</p>
+        </div>
+        <div class="stat-cell">
+          <h3 class="font-mono text-sm text-phos-400">电源</h3>
+          <p class="mt-2 text-sm text-fg-300">TPS5430 · TPS7A4701 · TPS7A3301 · 低噪声 LDO · DC-DC 预稳压</p>
+        </div>
+        <div class="stat-cell">
+          <h3 class="font-mono text-sm text-phos-400">MCU / FPGA</h3>
+          <p class="mt-2 text-sm text-fg-300">STM32F1/F4/H7 · Intel MAX 10 · Cyclone IV · Vivado / Quartus · Verilog</p>
+        </div>
+        <div class="stat-cell">
+          <h3 class="font-mono text-sm text-phos-400">仪器与语言</h3>
+          <p class="mt-2 text-sm text-fg-300">示波器 · 频谱仪 · 矢量网络分析仪 · SCPI / VISA · C / C++ · Python · MATLAB</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

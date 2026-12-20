@@ -1,0 +1,88 @@
+---
+import '../styles/global.css';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import { SITE } from '../config';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** 首屏大图不懒加载 */
+  heroImage?: string;
+}
+
+const { title, description = SITE.tagline, heroImage } = Astro.props;
+const pageTitle = title ? `${title} · ${SITE.title}` : `${SITE.name} — ${SITE.tagline}`;
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : Astro.url.pathname;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="theme-color" content="#07090c" />
+    <!-- 微信/分享卡片 -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="format-detection" content="telephone=no" />
+    {heroImage && <link rel="preload" as="image" href={heroImage} fetchpriority="high" />}
+    <script is:inline>
+      // 仅在 JS 可用时才启用“滚动入场隐藏”，避免无 JS 环境白屏
+      document.documentElement.classList.add('js');
+    </script>
+    <script is:inline type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "唐泽瀚",
+        "url": "/",
+        "jobTitle": "硬件开发（单板硬件 / PCB 设计 / 板级仿真）方向学生工程师",
+        "knowsAbout": ["PCB 设计", "原理图设计", "Altium Designer", "Cadence OrCAD", "Allegro", "SIwave", "电源完整性", "高速接口", "SFP+", "QSFP+", "STM32", "FPGA", "Verilog"]
+      }
+    </script>
+  </head>
+  <body class="min-h-screen flex flex-col">
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:top-2 focus:left-2 focus:rounded-md focus:bg-phos-500 focus:px-3 focus:py-2 focus:text-ink-950"
+    >
+      跳到主要内容
+    </a>
+    <Nav />
+    <main id="main" class="flex-1 w-full">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>
+
+<script>
+  // 滚动入场：进入视口一次性显示；尊重系统"减少动态效果"
+  const els = document.querySelectorAll('[data-reveal]');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce || !('IntersectionObserver' in window)) {
+    els.forEach((e) => e.classList.add('in-view'));
+  } else {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('in-view');
+            io.unobserve(entry.target);
+          }
+        }
+      },
+      { threshold: 0.1, rootMargin: '0px 0px -6% 0px' },
+    );
+    els.forEach((e) => io.observe(e));
+  }
+</script>

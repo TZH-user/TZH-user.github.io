@@ -1,0 +1,138 @@
+---
+/**
+ * 调制识别阈值交互可视化（2026 校电赛无线项目）。
+ * 数据全部来自项目《交接文档_20260504.md》实测记录：
+ * - AM 阈值扫描表：260→9.62% / 320→3.85% / 350→3.85% / 380→1.92% / 450→0%（CW 误报）
+ * - AM 漏检在实测范围内均为 0%
+ * - CW env 范围 36~426（主体 <258，52 样本）；AM env 范围 549~606（34 样本）
+ * 滑杆范围 260~450 = 实测数据域，不做外推。
+ */
+const W = 600;
+const X0 = 40;
+const X1 = 560;
+const T_MIN = 260;
+const T_MAX = 450;
+const SWEEPS = [
+  { thr: 260, rate: 9.62 },
+  { thr: 320, rate: 3.85 },
+  { thr: 350, rate: 3.85 },
+  { thr: 380, rate: 1.92 },
+  { thr: 450, rate: 0 },
+];
+const Y_TOP = 205;
+const PX_PER_PCT = 7.5;
+const toX = (thr: number) => X0 + ((thr - T_MIN) / (T_MAX - T_MIN)) * (X1 - X0);
+const toY = (rate: number) => Y_TOP - rate * PX_PER_PCT;
+const curve = SWEEPS.map((s) => `${toX(s.thr).toFixed(1)},${toY(s.rate).toFixed(1)}`).join(' ');
+const envMax = 700; // 展示轴上限
+const bandX = (v: number) => 40 + (v / envMax) * (W - 80);
+---
+
+<div class="panel not-prose my-6 overflow-hidden" data-reveal>
+  <div class="border-b border-ink-700 px-4 pt-4">
+    <h3 class="font-mono text-sm text-phos-400">交互 · 用数据定阈值（AM_ENV_PM_THRESHOLD）</h3>
+    <p class="mt-1 text-xs leading-6 text-fg-500">
+      拖动阈值滑杆，查看 86 份实测样本下的误报/漏检。全部取值在实测扫描范围内，不做外推。
+    </p>
+  </div>
+
+  <div class="px-4 pt-2">
+    <svg viewBox={`0 0 ${W} 240`} class="block h-auto w-full" role="img" aria-label="CW 与 AM 的 env 特征分布及阈值扫描曲线">
+      <!-- env 分布带 -->
+      <text x="40" y="24" fill="#7f8da0" font-size="10">CW 误报样本特征（52 份）</text>
+      <rect x={bandX(36)} y="30" width={bandX(426) - bandX(36)} height="14" rx="3" fill="#313e50"></rect>
+      <rect x={bandX(36)} y="30" width={bandX(258) - bandX(36)} height="14" rx="3" fill="#3b5a4c"></rect>
+      <text x={bandX(426) + 8} y="41" fill="#7f8da0" font-size="10">36~426 · 主体&lt;258</text>
+
+      <text x="40" y="66" fill="#7f8da0" font-size="10">AM 目标样本特征（34 份）</text>
+      <rect x={bandX(549)} y="72" width={bandX(606) - bandX(549)} height="14" rx="3" fill="#6d4c1f"></rect>
+      <text x={bandX(606) + 8} y="83" fill="#7f8da0" font-size="10">549~606</text>
+
+      <!-- 扫描曲线 -->
+      <text x="40" y="118" fill="#7f8da0" font-size="10">CW 误报率（实测扫描点连线）</text>
+      <polyline points={curve} fill="none" stroke="#fbbf24" stroke-width="1.6" stroke-linejoin="round"></polyline>
+      {SWEEPS.map((s) => (
+        <g>
+          <circle cx={toX(s.thr)} cy={toY(s.rate)} r="3" fill="#fbbf24"></circle>
+          <text x={toX(s.thr)} y={toY(s.rate) - 8} text-anchor="middle" fill="#7f8da0" font-size="9">{s.thr}</text>
+        </g>
+      ))}
+      <!-- 当前阈值线 -->
+      <line id="thr-line" x1={toX(450)} y1="26" x2={toX(450)} y2="212" stroke="#34d17e" stroke-width="1.6"></line>
+      <circle id="thr-dot" cx={toX(450)} cy={toY(0)} r="4.5" fill="#34d17e"></circle>
+      <line x1="30" y1={Y_TOP + 7} x2={W - 20} y2={Y_TOP + 7} stroke="#222c3a"></line>
+    </svg>
+  </div>
+
+  <div class="px-4 pb-4">
+    <label class="flex items-center gap-3 font-mono text-xs text-fg-300" for="thr-slider">
+      <span class="shrink-0">阈值</span>
+      <input
+        id="thr-slider"
+        type="range"
+        min={T_MIN}
+        max={T_MAX}
+        step="1"
+        value="450"
+        class="h-11 w-full accent-[#34d17e]"
+        aria-describedby="thr-readout"
+      />
+      <output id="thr-val" class="w-12 shrink-0 text-right text-phos-400">450</output>
+    </label>
+    <p id="thr-readout" class="mt-3 flex flex-wrap gap-x-6 gap-y-1 font-mono text-sm" aria-live="polite">
+      <span>CW 误报 <b id="r-fp" class="text-amb-400">0.00%</b></span>
+      <span>AM 漏检 <b class="text-phos-400">0%（实测域内）</b></span>
+    </p>
+    <p class="mt-2 text-xs leading-6 text-fg-500">
+      建议档：<button type="button" data-thr="350" class="mr-2 rounded border border-ink-600 px-2 py-1 font-mono text-xs hover:border-phos-600">350 · 通用稳健</button>
+      <button type="button" data-thr="450" class="rounded border border-ink-600 px-2 py-1 font-mono text-xs hover:border-phos-600">450 · 本工况专用</button>
+    </p>
+  </div>
+</div>
+
+<script>
+  const init = () => {
+    const slider = document.getElementById('thr-slider') as HTMLInputElement | null;
+    const line = document.getElementById('thr-line');
+    const dot = document.getElementById('thr-dot');
+    const val = document.getElementById('thr-val');
+    const fp = document.getElementById('r-fp');
+    if (!slider || !line || !dot || !val || !fp) return;
+
+    const SWEEPS: Array<[number, number]> = [[260, 9.62], [320, 3.85], [350, 3.85], [380, 1.92], [450, 0]];
+    const X0 = 40, X1 = 560, T_MIN = 260, T_MAX = 450, Y_TOP = 205, K = 7.5;
+    const toX = (t: number) => X0 + ((t - T_MIN) / (T_MAX - T_MIN)) * (X1 - X0);
+    const toY = (r: number) => Y_TOP - r * K;
+    // 实测点之间线性插值（450 以上按 0%，不外推更高误报）
+    const rateAt = (t: number) => {
+      if (t >= 450) return 0;
+      for (let i = 0; i < SWEEPS.length - 1; i++) {
+        const [t0, r0] = SWEEPS[i];
+        const [t1, r1] = SWEEPS[i + 1];
+        if (t >= t0 && t <= t1) return r0 + ((t - t0) / (t1 - t0)) * (r1 - r0);
+      }
+      return SWEEPS[0][1];
+    };
+
+    const update = () => {
+      const t = Number(slider.value);
+      const x = toX(t);
+      line.setAttribute('x1', String(x));
+      line.setAttribute('x2', String(x));
+      const r = rateAt(t);
+      dot.setAttribute('cx', String(x));
+      dot.setAttribute('cy', String(toY(r)));
+      val.textContent = String(t);
+      fp.textContent = r.toFixed(2) + '%';
+    };
+    slider.addEventListener('input', update);
+    document.querySelectorAll<HTMLButtonElement>('button[data-thr]').forEach((b) =>
+      b.addEventListener('click', () => {
+        slider.value = b.dataset.thr!;
+        update();
+      }),
+    );
+    update();
+  };
+  init();
+</script>

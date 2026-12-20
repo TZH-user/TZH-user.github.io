@@ -1,0 +1,62 @@
+---
+/**
+ * 真实上板波形回放（声学相机项目）。
+ * 数据：live_scope_raw_20261002_224212.csv 的 1581 个真实采样
+ * （EP4CE10 上板、串行帧流直读，24bit 补码），构建期抽稀为 360 点。
+ * 动效：入场时描线绘制 + 扫描线循环；prefers-reduced-motion 时静态呈现。
+ */
+import wave from '../lib/data/fir-wave.json';
+
+const W = 600;
+const H = 160;
+const MID = H / 2;
+const AMP = 58;
+
+const pts = wave.points
+  .map((v: number, i: number) => {
+    const x = ((i / (wave.points.length - 1)) * W).toFixed(1);
+    const y = (MID - (v / wave.scale) * AMP).toFixed(1);
+    return `${x},${y}`;
+  })
+  .join(' ');
+---
+
+<div class="panel not-prose my-6 overflow-hidden" data-reveal>
+  <div class="scope-grid relative border-b border-ink-700">
+    <svg
+      viewBox={`0 0 ${W} ${H}`}
+      class="block h-auto w-full"
+      role="img"
+      aria-label="EP4CE10 上板真实采集波形，1581 样本抽稀为 360 点"
+    >
+      <!-- 中线与刻度 -->
+      <line x1="0" y1={MID} x2={W} y2={MID} stroke="#222c3a" stroke-dasharray="4 6"></line>
+      <!-- 真实波形：pathLength=1 归一化，入场描线 -->
+      <polyline
+        points={pts}
+        fill="none"
+        stroke="#34d17e"
+        stroke-width="1.6"
+        stroke-linejoin="round"
+        pathLength="1"
+        class="wave-draw"
+      ></polyline>
+      <!-- 扫描线 -->
+      <g style={`--sweep-w:${W}px`}>
+        <line
+          x1="0"
+          y1="8"
+          x2="0"
+          y2={H - 8}
+          stroke="#fbbf24"
+          stroke-width="1.4"
+          stroke-opacity="0.75"
+          class="anim-sweep"
+        ></line>
+      </g>
+    </svg>
+  </div>
+  <p class="px-4 py-3 font-mono text-xs leading-6 text-fg-500">
+    ▸ EP4CE10 上板真实采集 · live_scope 2026-10-02 · 1581 样本（24bit PCM，图示抽稀 360 点）· 幅值 ±{wave.scale}
+  </p>
+</div>

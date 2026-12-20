@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" font-family="ui-monospace,Consolas,monospace" role="img" aria-label="声学相机硬件系统框图：十二悬臂阵列板（四层）经 FPC 接入四层主控板，主控板含 CPLD 同源时钟、FPGA 定点采集链（CIC→差分→FIR→DC）与 PoE 网口供电，输出 16 kHz 24bit PCM 串行帧供上位机 CBF 热力图">
+  <rect width="960" height="420" fill="#0f1420"/>
+  <style>
+.flow,.flowd{animation:eoflow 1.4s linear infinite}
+.flow{stroke-dasharray:7 6}
+.flowd{stroke-dasharray:5 4}
+@keyframes eoflow{to{stroke-dashoffset:-13}}
+@media (prefers-reduced-motion:reduce){.flow,.flowd{animation:none}.flow{stroke-dasharray:none}}
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#34d17e"/>
+    </marker>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#fbbf24"/>
+    </marker>
+  </defs>
+
+  <text x="24" y="22" fill="#7f8da0" font-size="11">声学相机硬件系统 · 两块四层板 · 打样贴片一次成功</text>
+
+  <!-- 阵列板 -->
+  <rect x="24" y="74" width="232" height="180" rx="10" fill="#0b0e13" stroke="#34d17e" stroke-opacity=".55"/>
+  <text x="140" y="104" text-anchor="middle" fill="#34d17e" font-size="14">十二悬臂阵列板（四层）</text>
+  <text x="140" y="130" text-anchor="middle" fill="#e8edf4" font-size="12">一块带十二条悬臂的整板</text>
+  <text x="140" y="154" text-anchor="middle" fill="#7f8da0" font-size="11">PDM MEMS 麦克风阵列</text>
+  <text x="140" y="174" text-anchor="middle" fill="#7f8da0" font-size="11">12 臂螺旋排布 · 弧形边框 + 拼板</text>
+  <text x="140" y="198" text-anchor="middle" fill="#7f8da0" font-size="11">PDM 1-bit @ 2.048 MHz</text>
+  <text x="140" y="226" text-anchor="middle" fill="#fbbf24" font-size="10.5">自研 3D 外壳</text>
+
+  <!-- 主控板 -->
+  <rect x="330" y="44" width="330" height="240" rx="10" fill="#0b0e13" stroke="#34d17e" stroke-opacity=".55"/>
+  <text x="495" y="74" text-anchor="middle" fill="#34d17e" font-size="14">主控板（四层）</text>
+
+  <rect x="348" y="88" width="294" height="42" rx="7" fill="#10141b" stroke="#222c3a"/>
+  <text x="495" y="114" text-anchor="middle" fill="#e8edf4" font-size="11.5">CPLD 同源时钟扇出（19 线 FPC 进板）</text>
+
+  <rect x="348" y="140" width="294" height="62" rx="7" fill="#10141b" stroke="#222c3a"/>
+  <text x="495" y="162" text-anchor="middle" fill="#e8edf4" font-size="11.5">FPGA 定点采集链（MAX 10 / Cyclone IV）</text>
+  <text x="495" y="180" text-anchor="middle" fill="#7f8da0" font-size="10">CIC R=128 → 4 级差分 → 72-tap FIR → DC 阻断</text>
+  <text x="495" y="195" text-anchor="middle" fill="#7f8da0" font-size="10">16 kHz × 24 bit × 10 通道 PCM</text>
+
+  <rect x="348" y="212" width="294" height="44" rx="7" fill="#10141b" stroke="#222c3a"/>
+  <text x="495" y="238" text-anchor="middle" fill="#e8edf4" font-size="11.5">PoE 网口供电</text>
+
+  <text x="495" y="328" text-anchor="middle" fill="#7f8da0" font-size="11">串行帧 288 bit @ 9.216 Mbps · 源同步上传</text>
+
+  <!-- 上位机 -->
+  <rect x="730" y="92" width="206" height="128" rx="10" fill="#10141b" stroke="#222c3a"/>
+  <text x="833" y="122" text-anchor="middle" fill="#e8edf4" font-size="12.5">上位机 CBF 成像</text>
+  <text x="833" y="146" text-anchor="middle" fill="#7f8da0" font-size="10.5">方位 × 俯仰功率热力图</text>
+  <text x="833" y="166" text-anchor="middle" fill="#7f8da0" font-size="10.5">峰值跟踪 · 坏麦剔除</text>
+  <text x="833" y="192" text-anchor="middle" fill="#fbbf24" font-size="10.5">约 2.5 s / 轮</text>
+
+  <!-- 连接 -->
+  <path class="flow" d="M 256 164 H 330" fill="none" stroke="#34d17e" stroke-width="1.5" marker-end="url(#a)"/>
+  <text x="293" y="156" text-anchor="middle" fill="#7f8da0" font-size="9.5">FPC</text>
+  <path class="flow" d="M 660 164 H 730" fill="none" stroke="#34d17e" stroke-width="1.5" marker-end="url(#a)"/>
+
+  <text x="480" y="400" text-anchor="middle" fill="#7f8da0" font-size="10.5">应用：反无人机被动声学定位 · 2026.03 – 2026.05</text>
+</svg>

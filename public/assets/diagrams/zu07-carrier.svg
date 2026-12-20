@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" font-family="ui-monospace,Consolas,monospace" role="img" aria-label="ZU07 光互连载板时钟分发链路：QSFP+ 恢复时钟经 GT_REFCLK_OUT_P/N 送入 LMK00304 CLKIN1，扇出 4 路差分时钟经 GTH Quad 223–226 输出到 2×2×4 SFP+ 共 16 口（出）；25 MHz 晶振经 CDCM61002 提供本地参考">
+  <rect width="960" height="600" fill="#0f1420"/>
+  <style>
+.flow,.flowd{animation:eoflow 1.4s linear infinite}
+.flow{stroke-dasharray:7 6}
+.flowd{stroke-dasharray:5 4}
+@keyframes eoflow{to{stroke-dashoffset:-13}}
+@media (prefers-reduced-motion:reduce){.flow,.flowd{animation:none}.flow{stroke-dasharray:none}}
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#34d17e"/>
+    </marker>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#fbbf24"/>
+    </marker>
+  </defs>
+
+  <text x="24" y="18" fill="#7f8da0" font-size="11">ZU07 多光口载板 · 时钟分发链路（依据网表 pstxnet 核对）</text>
+
+  <!-- 本地参考：25 MHz → CDCM61002 -->
+  <rect x="430" y="28" width="150" height="58" rx="8" fill="#10141b" stroke="#222c3a"/>
+  <text x="505" y="53" text-anchor="middle" fill="#e8edf4" font-size="12.5">X1 · 25 MHz 晶振</text>
+  <text x="505" y="72" text-anchor="middle" fill="#7f8da0" font-size="10">有源晶振 → XIN</text>
+
+  <rect x="620" y="24" width="314" height="76" rx="8" fill="#10141b" stroke="#222c3a"/>
+  <text x="777" y="46" text-anchor="middle" fill="#e8edf4" font-size="13">CDCM61002 · 本地参考时钟</text>
+  <text x="777" y="64" text-anchor="middle" fill="#7f8da0" font-size="10">OUT0_P/N → LMK00304 CLKIN0</text>
+  <text x="777" y="80" text-anchor="middle" fill="#7f8da0" font-size="10">OUT1_P/N → 100 nF → GTH_227_CLKP0/N0</text>
+
+  <line class="flow" x1="580" y1="56" x2="620" y2="56" stroke="#34d17e" stroke-width="1.5" marker-end="url(#a)"/>
+
+  <!-- 核心板 -->
+  <rect x="250" y="110" width="320" height="300" rx="10" fill="#0b0e13" stroke="#34d17e" stroke-opacity=".55"/>
+  <text x="410" y="140" text-anchor="middle" fill="#34d17e" font-size="14">MZU07A 核心板 · ZU07 MPSoC</text>
+
+  <rect x="266" y="152" width="288" height="58" rx="7" fill="#10141b" stroke="#222c3a"/>
+  <text x="410" y="174" text-anchor="middle" fill="#e8edf4" font-size="11.5">GTH Quad 227 · QSFP+ 4 通道</text>
+  <text x="410" y="192" text-anchor="middle" fill="#7f8da0" font-size="10">GTH_227_CLKP0/N0 ← 本地参考</text>
+  <text x="410" y="207" text-anchor="middle" fill="#fbbf24" font-size="10">CDR → GT_REFCLK_OUT_P/N（入 LMK）</text>
+
+  <rect x="266" y="226" width="288" height="78" rx="7" fill="#10141b" stroke="#222c3a"/>
+  <text x="410" y="249" text-anchor="middle" fill="#e8edf4" font-size="11.5">GTH Quad 223–226 · 4×4 路</text>
+  <text x="410" y="267" text-anchor="middle" fill="#7f8da0" font-size="10">GTH_223~226_CLKP0/N0 ← LMK 4 路</text>
+  <text x="410" y="285" text-anchor="middle" fill="#34d17e" font-size="10.5">→ 2×2×4 SFP+ 共 16 口时钟出</text>
+
+  <text x="410" y="336" text-anchor="middle" fill="#7f8da0" font-size="10">PS 外设：ETH / USB3.0 / TF / CAN / UART-232 / JTAG</text>
+  <text x="410" y="360" text-anchor="middle" fill="#7f8da0" font-size="10.5">原理图完成 · Allegro 布局中</text>
+  <text x="410" y="386" text-anchor="middle" fill="#7f8da0" font-size="9.5">网表：pstxnet.dat · 截图：OrCAD / Allegro 临时副本</text>
+
+  <!-- CDCM OUT1 -> GTH_227 -->
+  <path class="flow" d="M 680 100 V 124 H 410 V 149" fill="none" stroke="#34d17e" stroke-width="1.5" marker-end="url(#a)"/>
+  <text x="545" y="117" text-anchor="middle" fill="#7f8da0" font-size="9.5">OUT1_P/N → 100 nF → GTH_227_CLKP0/N0</text>
+
+  <!-- QSFP+（入） -->
+  <rect x="24" y="142" width="190" height="80" rx="8" fill="#10141b" stroke="#fbbf24" stroke-opacity=".45"/>
+  <text x="119" y="169" text-anchor="middle" fill="#e8edf4" font-size="13">QSFP+ · 4 通道</text>
+  <text x="119" y="189" text-anchor="middle" fill="#7f8da0" font-size="10">4 路 SerDes · 1 路光口</text>
+  <text x="119" y="206" text-anchor="middle" fill="#fbbf24" font-size="10">恢复时钟源（CDR）</text>
+  <line class="flow" x1="214" y1="181" x2="262" y2="181" stroke="#fbbf24" stroke-width="1.5" marker-end="url(#ab)"/>
+  <rect x="231" y="164" width="20" height="14" rx="3" fill="#fbbf24"/>
+  <text x="241" y="174.5" text-anchor="middle" fill="#0f1420" font-size="10" font-weight="700">入</text>
+
+  <!-- SFP+ 16 口（出） -->
+  <rect x="24" y="236" width="190" height="118" rx="8" fill="#10141b" stroke="#34d17e" stroke-opacity=".55"/>
+  <text x="119" y="262" text-anchor="middle" fill="#e8edf4" font-size="13">2 × 2×4 SFP+</text>
+  <text x="119" y="282" text-anchor="middle" fill="#e8edf4" font-size="11">共 16 口 SFP+ 光口</text>
+  <text x="119" y="300" text-anchor="middle" fill="#7f8da0" font-size="10">每笼 8 口（LA–LD / TA–TD）</text>
+  <text x="119" y="316" text-anchor="middle" fill="#7f8da0" font-size="10">每口 1 路 TX + 1 路 RX</text>
+  <text x="119" y="338" text-anchor="middle" fill="#34d17e" font-size="11">时钟分发输出（出）</text>
+  <line class="flow" x1="266" y1="270" x2="216" y2="270" stroke="#34d17e" stroke-width="1.5" marker-end="url(#a)"/>
+  <rect x="231" y="247" width="20" height="14" rx="3" fill="#34d17e"/>
+  <text x="241" y="257.5" text-anchor="middle" fill="#0f1420" font-size="10" font-weight="700">出</text>
+
+  <!-- LMK00304 -->
+  <rect x="620" y="146" width="314" height="144" rx="10" fill="#0b0e13" stroke="#34d17e" stroke-opacity=".55"/>
+  <text x="777" y="172" text-anchor="middle" fill="#34d17e" font-size="13">LMK00304 · 时钟选择 + 扇出</text>
+  <text x="636" y="196" fill="#e8edf4" font-size="10">CLKIN0 ← CDCM61002 OUT0_P/N</text>
+  <text x="636" y="214" fill="#e8edf4" font-size="10">CLKIN1 ← GT_REFCLK_OUT_P/N（QSFP 恢复）</text>
+  <text x="636" y="236" fill="#7f8da0" font-size="10">CLKIN_SEL[1:0]：FPGA GPIO + SW5 选择</text>
+  <text x="636" y="254" fill="#7f8da0" font-size="10">00 = 本地 CDCM · 01 = 恢复时钟 · 1X = OSCin</text>
+  <text x="636" y="276" fill="#fbbf24" font-size="9.5">（IO 控制时钟选择时不得拉低 A6）</text>
+
+  <!-- CDCM OUT0 -> LMK CLKIN0 -->
+  <line class="flow" x1="777" y1="100" x2="777" y2="143" stroke="#34d17e" stroke-width="1.5" marker-end="url(#a)"/>
+  <text x="786" y="124" fill="#7f8da0" font-size="10">OUT0_P/N</text>
+
+  <!-- 恢复时钟 -> LMK CLKIN1 -->
+  <line class="flow" x1="570" y1="206" x2="618" y2="206" stroke="#fbbf24" stroke-width="1.5" marker-end="url(#ab)"/>
+  <text x="595" y="198" text-anchor="middle" fill="#fbbf24" font-size="9">恢复时钟</text>
+
+  <!-- LMK 4 路输出 -->
+  <rect x="620" y="314" width="314" height="108" rx="8" fill="#10141b" stroke="#222c3a"/>
+  <text x="777" y="340" text-anchor="middle" fill="#e8edf4" font-size="11.5">4 路差分输出 → 100 nF AC 耦合</text>
+  <text x="777" y="360" text-anchor="middle" fill="#7f8da0" font-size="10">CLKOUTA0 / A1 / B0 / B1 →</text>
+  <text x="777" y="378" text-anchor="middle" fill="#e8edf4" font-size="10">GTH_226 / 225 / 224 / 223_CLKP0/N0</text>
+  <text x="777" y="397" text-anchor="middle" fill="#7f8da0" font-size="10">→ ZU07 GTH Quad 223–226</text>
+  <text x="777" y="414" text-anchor="middle" fill="#34d17e" font-size="10">→ 2×2×4 SFP+ 16 口（时钟出）</text>
+
+  <!-- 输出 -> core -->
+  <path class="flow" d="M 620 362 H 600 V 300 H 572" fill="none" stroke="#34d17e" stroke-width="1.5" marker-end="url(#a)"/>
+
+  <!-- 电平转换 -->
+  <rect x="24" y="482" width="430" height="76" rx="8" fill="#10141b" stroke="#222c3a"/>
+  <text x="44" y="508" fill="#e8edf4" font-size="11.5">TXS0108E ×3（A / B / C）· 光模块管理总线</text>
+  <text x="44" y="527" fill="#7f8da0" font-size="10">1.8 V ↔ 3.3 V：I²C / TX-DISABLE / TX-FAULT / RX-LOS / MOD-ABS</text>
+  <text x="44" y="545" fill="#7f8da0" font-size="10">SFP+ 2×4 两笼（16 口）+ QSFP+ 各一组管理通道</text>
+
+  <!-- 电源 -->
+  <rect x="540" y="482" width="394" height="76" rx="8" fill="#10141b" stroke="#222c3a"/>
+  <text x="560" y="508" fill="#e8edf4" font-size="11.5">VIN 12 V → 5 V / 3.3 V / 1.8 V</text>
+  <text x="560" y="527" fill="#7f8da0" font-size="10">核心板与光口笼子供电</text>
+  <text x="560" y="545" fill="#7f8da0" font-size="10">板载电源分页（P13_POWER）</text>
+</svg>

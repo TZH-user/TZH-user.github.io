@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" font-family="ui-monospace,Consolas,monospace" role="img" aria-label="低噪声 ±5 V 电源模块架构：前级 TPS5430 正压 Buck 与负压反相 Buck-Boost 预稳压，后级 TPS7A4701 / TPS7A3301 低噪声 LDO 输出 ±5 V，四层板与 SIwave 板级仿真">
+  <rect width="960" height="520" fill="#0f1420"/>
+  <style>
+.flow,.flowd{animation:eoflow 1.4s linear infinite}
+.flow{stroke-dasharray:7 6}
+.flowd{stroke-dasharray:5 4}
+@keyframes eoflow{to{stroke-dashoffset:-13}}
+@media (prefers-reduced-motion:reduce){.flow,.flowd{animation:none}.flow{stroke-dasharray:none}}
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#34d17e"/>
+    </marker>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#fbbf24"/>
+    </marker>
+  </defs>
+
+  <!-- 输入 -->
+  <rect x="30" y="190" width="120" height="120" rx="8" fill="#10141b" stroke="#222c3a"/>
+  <text x="90" y="238" text-anchor="middle" fill="#e8edf4" font-size="14">VIN</text>
+  <text x="90" y="258" text-anchor="middle" fill="#7f8da0" font-size="10.5">外部输入</text>
+  <text x="90" y="276" text-anchor="middle" fill="#7f8da0" font-size="10.5">范围待实测核算</text>
+
+  <!-- 正压支路 -->
+  <rect x="190" y="96" width="210" height="74" rx="8" fill="#10141b" stroke="#222c3a"/>
+  <text x="295" y="124" text-anchor="middle" fill="#e8edf4" font-size="13">TPS5430 · 正压 Buck</text>
+  <text x="295" y="143" text-anchor="middle" fill="#7f8da0" font-size="10.5">预稳压 · 500 kHz 开关</text>
+  <text x="295" y="159" text-anchor="middle" fill="#7f8da0" font-size="10.5">15 µH 电感 · 反馈网络核算</text>
+
+  <rect x="450" y="96" width="230" height="74" rx="8" fill="#10141b" stroke="#34d17e" stroke-opacity=".55"/>
+  <text x="565" y="124" text-anchor="middle" fill="#e8edf4" font-size="13">TPS7A4701 · 低噪声 LDO</text>
+  <text x="565" y="143" text-anchor="middle" fill="#7f8da0" font-size="10.5">正压后级稳压 · 输出滤波</text>
+  <text x="565" y="159" text-anchor="middle" fill="#7f8da0" font-size="10.5">面向敏感模拟负载</text>
+
+  <rect x="730" y="96" width="170" height="74" rx="8" fill="#0b0e13" stroke="#34d17e" stroke-opacity=".55"/>
+  <text x="815" y="136" text-anchor="middle" fill="#34d17e" font-size="20">+5 V</text>
+
+  <!-- 负压支路 -->
+  <rect x="190" y="330" width="210" height="74" rx="8" fill="#10141b" stroke="#222c3a"/>
+  <text x="295" y="358" text-anchor="middle" fill="#e8edf4" font-size="13">TPS5430 · 反相 Buck-Boost</text>
+  <text x="295" y="377" text-anchor="middle" fill="#7f8da0" font-size="10.5">负压预稳压 · 器件应力单独核算</text>
+  <text x="295" y="393" text-anchor="middle" fill="#7f8da0" font-size="10.5">15 µH 电感 · 续流二极管</text>
+
+  <rect x="450" y="330" width="230" height="74" rx="8" fill="#10141b" stroke="#60a5fa" stroke-opacity=".55"/>
+  <text x="565" y="358" text-anchor="middle" fill="#e8edf4" font-size="13">TPS7A3301 · 负压低噪声 LDO</text>
+  <text x="565" y="377" text-anchor="middle" fill="#7f8da0" font-size="10.5">负压后级稳压 · 输出滤波</text>
+  <text x="565" y="393" text-anchor="middle" fill="#7f8da0" font-size="10.5">与正压 LDO 构成双极性供电</text>
+
+  <rect x="730" y="330" width="170" height="74" rx="8" fill="#0b0e13" stroke="#60a5fa" stroke-opacity=".55"/>
+  <text x="815" y="370" text-anchor="middle" fill="#60a5fa" font-size="20">−5 V</text>
+
+  <!-- 连接 -->
+  <path class="flow" d="M150 230 h20 v-104 h20" fill="none" stroke="#34d17e" stroke-width="1.5" marker-end="url(#a)"/>
+  <path class="flow" d="M150 270 h20 v104 h20" fill="none" stroke="#34d17e" stroke-width="1.5" marker-end="url(#a)"/>
+  <path class="flow" d="M400 133 h50" fill="none" stroke="#34d17e" stroke-width="1.5" marker-end="url(#a)"/>
+  <path class="flow" d="M400 367 h50" fill="none" stroke="#34d17e" stroke-width="1.5" marker-end="url(#a)"/>
+  <path class="flow" d="M680 133 h50" fill="none" stroke="#34d17e" stroke-width="1.5" marker-end="url(#a)"/>
+  <path class="flow" d="M680 367 h50" fill="none" stroke="#34d17e" stroke-width="1.5" marker-end="url(#a)"/>
+
+  <!-- 设计目标 -->
+  <rect x="190" y="212" width="330" height="62" rx="8" fill="#0b0e13" stroke="#222c3a"/>
+  <text x="355" y="236" text-anchor="middle" fill="#e8edf4" font-size="12">设计目标：±5 V · 每路 0.75 A</text>
+  <text x="355" y="256" text-anchor="middle" fill="#7f8da0" font-size="10.5">实物 ±5 V 输出已基础上电验证；满载/温升待补测</text>
+
+  <!-- 板级仿真 -->
+  <rect x="590" y="212" width="340" height="62" rx="8" fill="#0b0e13" stroke="#fbbf24" stroke-opacity=".45"/>
+  <text x="760" y="236" text-anchor="middle" fill="#fbbf24" font-size="12">四层板 · SIwave 2026 R1</text>
+  <text x="760" y="256" text-anchor="middle" fill="#7f8da0" font-size="10.5">DC IR Drop · 电流密度 · 过孔电流 · EMI 扫描 · 平面谐振</text>
+
+  <!-- 底部文字 -->
+  <text x="480" y="488" text-anchor="middle" fill="#7f8da0" font-size="11">原理图 → PCB → SIwave 仿真 → 打样贴片 → 上电与纹波初测 · 基础工程设计（2026.03–07）</text>
+</svg>
